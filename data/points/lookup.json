@@ -1,0 +1,58 @@
+{
+  "id": "lookup",
+  "group": "属性访问",
+  "title": "字段缺失时按需查钩子",
+  "mechanism": "沿用 field，实例字段缺失时用栈引用取 __getattr__，版本一致才调用。",
+  "source": "Objects/typeobject.c · _Py_slot_tp_getattr_hook / _PyType_LookupStackRefAndVersion",
+  "related": "等待期间可能发生换类，guard 在回到取钩子及慢路径时重新取类型。",
+  "links": [
+    "field",
+    "guard",
+    "A"
+  ],
+  "decision": "过程版本",
+  "conclusion": "Facebook W4 +1.03%（1/2）。等待后复用借用类型存在风险。",
+  "notes": [],
+  "family": "属性钩子与字段读取",
+  "rank": 112,
+  "identity": {
+    "patch": "lookup.patch",
+    "sha256": "4d14dfa5c289d18437d9f6620ec875f1e8a1db3cbbb998988ce4e00892db9cfc"
+  },
+  "rows": [
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W4",
+      "card": "6",
+      "stage": "第二版初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-mp6-20261215/derived/pairs.csv#lookup,F,W4",
+      "note": "旧类型指针风险，不并入 guard。每批 CPU −2.10%。",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 163776.91495758298,
+          "b": 163378.3942673512,
+          "la": 3.53007863,
+          "lb": 4.020008000000001,
+          "ref": "l1a → l1b",
+          "cpu": -1.8949723463038581,
+          "note": "HBM 3326 → 3326 MiB"
+        },
+        {
+          "order": "BA",
+          "a": 163953.7761575408,
+          "b": 167725.50378093193,
+          "la": 3.5033750999999995,
+          "lb": 3.38495317,
+          "ref": "l2a → l2b",
+          "cpu": -2.3029879436852085,
+          "note": "HBM 3326 → 3326 MiB"
+        }
+      ]
+    }
+  ]
+}

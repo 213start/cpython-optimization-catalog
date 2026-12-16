@@ -1,0 +1,354 @@
+{
+  "id": "A",
+  "group": "属性访问",
+  "title": "钩子改用 GC 可见栈引用",
+  "mechanism": "以栈引用持有 __getattr__ 和 __getattribute__，减少临时强引用。",
+  "source": "Objects/typeobject.c · _Py_slot_tp_getattr_hook",
+  "related": "guard 改为按需查钩子。B 扩大实例属性的特化范围。三者均未纳入 p12r。",
+  "links": [
+    "guard",
+    "B",
+    "p12r"
+  ],
+  "decision": "限定使用",
+  "conclusion": "RecSDK BS8 W2 +4.39%（8/8），BS128 串行未复现。",
+  "notes": [
+    "卡 15 受控入口由工作线程直接续发。卡 7 使用原入口。两个入口的补丁文件哈希一致。"
+  ],
+  "family": "属性钩子与字段读取",
+  "rank": 110,
+  "identity": {
+    "patch": "hook-stackref.patch",
+    "sha256": "e14330c1213895403afd569a66df98bde7f5454f361acc7787aa2d9409a3e5fd"
+  },
+  "rows": [
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W2",
+      "card": "15",
+      "stage": "受控入口",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "2026-12-11-卡上验证/results/paired-rounds.csv#A,Facebook,W2",
+      "note": "工作线程直接续发，同板活动未统计。",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 127042.90281339771,
+          "b": 126080.25912694508,
+          "la": 2.443837,
+          "lb": 2.497259,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · facebook01 · r1-w2-base → r1-w2-hook"
+        },
+        {
+          "order": "BA",
+          "a": 124421.21677117239,
+          "b": 126899.43896306948,
+          "la": 2.405435,
+          "lb": 2.601923,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · facebook01 · r2-w2-base → r2-w2-hook"
+        },
+        {
+          "order": "AB",
+          "a": 124334.03419302996,
+          "b": 126273.68592714847,
+          "la": 2.27833,
+          "lb": 2.133754,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · facebook01 · r3-w2-base → r3-w2-hook"
+        },
+        {
+          "order": "BA",
+          "a": 127692.77380492481,
+          "b": 127118.7177097974,
+          "la": 2.501339,
+          "lb": 2.221028,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · facebook01 · r4-w2-base → r4-w2-hook"
+        },
+        {
+          "order": "AB",
+          "a": 122844.85696559848,
+          "b": 128263.45463891569,
+          "la": 2.28861,
+          "lb": 2.094423,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · facebook01 · r5-w2-base → r5-w2-hook"
+        },
+        {
+          "order": "BA",
+          "a": 126978.7558715238,
+          "b": 127922.48821653934,
+          "la": 2.133925,
+          "lb": 2.183966,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · facebook01 · r6-w2-base → r6-w2-hook"
+        },
+        {
+          "order": "AB",
+          "a": 124130.44455812167,
+          "b": 123198.65439758758,
+          "la": 2.26143,
+          "lb": 2.26258,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · facebook01 · r7-w2-base → r7-w2-hook"
+        },
+        {
+          "order": "BA",
+          "a": 122334.20970810192,
+          "b": 127606.19084581427,
+          "la": 2.309012,
+          "lb": 2.225778,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · facebook01 · r8-w2-base → r8-w2-hook"
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W4",
+      "card": "7",
+      "stage": "早期验证",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P95",
+      "ref": "卡7原入口验证/paired.csv#A,Facebook,W4",
+      "note": "每对均有同板活动，A、B 共享原版对照。",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 152264.2423619624,
+          "b": 162854.04444301582,
+          "la": 4.002949649999998,
+          "lb": 3.4474664999999995,
+          "ref": "卡7原入口验证/paired.csv · fc2-1-pure → fc2-3-hook"
+        },
+        {
+          "order": "BA",
+          "a": 169133.50974665728,
+          "b": 170421.47679860546,
+          "la": 3.3222464999999994,
+          "lb": 3.26117535,
+          "ref": "卡7原入口验证/paired.csv · fc2-6-pure → fc2-4-hook"
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS128 · 关 GIL",
+      "w": "W1",
+      "card": "7",
+      "stage": "早期验证",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "卡7原入口验证/paired.csv#A,RecSDK,W1",
+      "note": "每对均有同板活动，A、B 共享原版对照。",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 20237.0,
+          "b": 20210.0,
+          "la": 7.150412,
+          "lb": 6.592751,
+          "ref": "卡7原入口验证/paired.csv · rc2-1-pure → rc2-3-hook"
+        },
+        {
+          "order": "BA",
+          "a": 20169.0,
+          "b": 19966.0,
+          "la": 6.480217,
+          "lb": 7.215977,
+          "ref": "卡7原入口验证/paired.csv · rc2-6-pure → rc2-4-hook"
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS8 · 关 GIL",
+      "w": "W1",
+      "card": "15",
+      "stage": "受控入口",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "2026-12-11-卡上验证/results/paired-rounds.csv#A,RecSDK,W1",
+      "note": "工作线程直接续发，同板活动未统计。",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 2213.5932868339096,
+          "b": 2158.015969179081,
+          "la": 3.80446,
+          "lb": 3.925736,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · trial01 · r1-w1-base → r1-w1-hook"
+        },
+        {
+          "order": "BA",
+          "a": 2163.960465397483,
+          "b": 2202.916558046011,
+          "la": 4.402004,
+          "lb": 3.716887,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · trial01 · r2-w1-base → r2-w1-hook"
+        },
+        {
+          "order": "AB",
+          "a": 2152.1075348447803,
+          "b": 2285.3194738199654,
+          "la": 4.521269,
+          "lb": 3.624244,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · trial01 · r3-w1-base → r3-w1-hook"
+        },
+        {
+          "order": "BA",
+          "a": 2179.5078508661027,
+          "b": 2246.831263315513,
+          "la": 3.930096,
+          "lb": 3.769149,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · trial01 · r4-w1-base → r4-w1-hook"
+        },
+        {
+          "order": "AB",
+          "a": 2198.525983869228,
+          "b": 2238.3671056005464,
+          "la": 3.78224,
+          "lb": 3.644615,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · trial01 · r5-w1-base → r5-w1-hook"
+        },
+        {
+          "order": "BA",
+          "a": 2182.207414467379,
+          "b": 2222.8875665281457,
+          "la": 3.733888,
+          "lb": 3.664465,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · trial01 · r6-w1-base → r6-w1-hook"
+        },
+        {
+          "order": "AB",
+          "a": 2203.9752798645854,
+          "b": 2194.867481156982,
+          "la": 3.752679,
+          "lb": 3.733938,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · trial01 · r7-w1-base → r7-w1-hook"
+        },
+        {
+          "order": "BA",
+          "a": 2209.084311706896,
+          "b": 2220.9277823222874,
+          "la": 3.669525,
+          "lb": 3.707907,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · trial01 · r8-w1-base → r8-w1-hook"
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS8 · 关 GIL",
+      "w": "W2",
+      "card": "15",
+      "stage": "受控入口",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "2026-12-11-卡上验证/results/paired-rounds.csv#A,RecSDK,W2",
+      "note": "工作线程直接续发，同板活动未统计。",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 3763.9164873567697,
+          "b": 3945.6173290187608,
+          "la": 5.232207,
+          "lb": 4.891883,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · trial01 · r1-w2-base → r1-w2-hook"
+        },
+        {
+          "order": "BA",
+          "a": 3725.1609975294323,
+          "b": 3789.190927133491,
+          "la": 5.531959,
+          "lb": 5.266119,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · trial01 · r2-w2-base → r2-w2-hook"
+        },
+        {
+          "order": "AB",
+          "a": 3713.563616036986,
+          "b": 4041.781095030141,
+          "la": 5.734687,
+          "lb": 4.80187,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · trial01 · r3-w2-base → r3-w2-hook"
+        },
+        {
+          "order": "BA",
+          "a": 3711.560948552685,
+          "b": 3858.1780251996033,
+          "la": 5.440816,
+          "lb": 5.387533,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · trial01 · r4-w2-base → r4-w2-hook"
+        },
+        {
+          "order": "AB",
+          "a": 3641.7103486829724,
+          "b": 3886.592989300181,
+          "la": 5.465457,
+          "lb": 5.361932,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · trial01 · r5-w2-base → r5-w2-hook"
+        },
+        {
+          "order": "BA",
+          "a": 3759.5822938855476,
+          "b": 3835.614295087635,
+          "la": 5.518848,
+          "lb": 5.362722,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · trial01 · r6-w2-base → r6-w2-hook"
+        },
+        {
+          "order": "AB",
+          "a": 3763.3709510313665,
+          "b": 3802.716423686023,
+          "la": 5.461096,
+          "lb": 5.157514,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · trial01 · r7-w2-base → r7-w2-hook"
+        },
+        {
+          "order": "BA",
+          "a": 3809.191057979046,
+          "b": 4076.672893326682,
+          "la": 5.281319,
+          "lb": 4.859692,
+          "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · trial01 · r8-w2-base → r8-w2-hook"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "动态批量 · 关 GIL",
+      "w": "单 rank",
+      "card": "7",
+      "stage": "早期验证",
+      "control": "原版",
+      "unit": "目标 token/s",
+      "lat": "步时",
+      "ref": "卡7原入口验证/paired.csv#A,HSTU,W1",
+      "note": "每对均有同板活动，A、B 共享原版对照。",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 95.50630515043493,
+          "b": 97.00112663784336,
+          "la": 626.9743123836815,
+          "lb": 617.3124176543206,
+          "ref": "卡7原入口验证/paired.csv · hc2-1-pure → hc2-3-hook"
+        },
+        {
+          "order": "BA",
+          "a": 100.37933146463237,
+          "b": 96.78318445237724,
+          "la": 596.5371469035745,
+          "lb": 618.7025188189,
+          "ref": "卡7原入口验证/paired.csv · hc2-6-pure → hc2-4-hook"
+        }
+      ]
+    }
+  ],
+  "aliases": [
+    "hook",
+    "hook-stackref"
+  ]
+}

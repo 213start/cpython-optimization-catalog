@@ -1,0 +1,86 @@
+{
+  "id": "p07",
+  "group": "线程与锁",
+  "title": "精简附着、脱离和 QSBR 更新",
+  "mechanism": "在无 GIL 路径提前检查锁条件并内联 QSBR 状态更新，保留线程暂停和退出处理。",
+  "source": "Python/pystate.c · _PyThreadState_Attach / detach_thread，Include/internal/pycore_qsbr.h · _Py_qsbr_attach / _Py_qsbr_detach",
+  "related": "S15 只针对附着时的空取锁调用，p07 同时改变脱离和 QSBR 更新。",
+  "links": [
+    "S15"
+  ],
+  "decision": "不建议",
+  "conclusion": "Facebook W4 +0.60%（1/2），HSTU −3.76%（0/2）。",
+  "notes": [],
+  "family": "线程状态切换",
+  "rank": 520,
+  "identity": {
+    "patch": "p07.patch",
+    "sha256": "831b3e7308acf6b5508a3684c4c392863dc712a16eb2d4f73c6a29fa24c158e3",
+    "commit": "084fe2cf5faffdafda9d863459f39c97651d200f"
+  },
+  "rows": [
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W4",
+      "card": "7",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P95",
+      "ref": "cpython-probes-20261214/derived/pairs.csv#p07,s1,f4g0",
+      "note": "同板活动 1/2 对，每批 CPU −0.50%（2 对）",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 161622.6173043281,
+          "b": 164082.0155265649,
+          "la": 3.4225525,
+          "lb": 3.3763905,
+          "ref": "s1-p07-f4g0-1-base → s1-p07-f4g0-1-p07",
+          "cpu": -1.6199233698883986,
+          "note": "同板活动采样 4 次"
+        },
+        {
+          "order": "BA",
+          "a": 165101.99043237453,
+          "b": 164584.72669334576,
+          "la": 3.3935195,
+          "lb": 3.3824608499999997,
+          "ref": "s1-p07-f4g0-2-base → s1-p07-f4g0-2-p07",
+          "cpu": 0.6226939245947749
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "动态批量 · 关 GIL",
+      "w": "单 rank",
+      "card": "7",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "目标 token/s",
+      "lat": "步时",
+      "ref": "cpython-probes-20261214/derived/pairs.csv#p07,s1,h1g0",
+      "note": "同板活动 0/2 对",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 103.97993738999267,
+          "b": 100.76246795688405,
+          "la": 575.8803236763924,
+          "lb": 594.2688901349902,
+          "ref": "s1-p07-h1g0-1-base → s1-p07-h1g0-1-p07"
+        },
+        {
+          "order": "BA",
+          "a": 105.1190278258996,
+          "b": 100.46223844587456,
+          "la": 569.6399713587016,
+          "lb": 596.0448515415192,
+          "ref": "s1-p07-h1g0-2-base → s1-p07-h1g0-2-p07"
+        }
+      ]
+    }
+  ]
+}

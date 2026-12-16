@@ -1,0 +1,58 @@
+{
+  "id": "sh91member",
+  "group": "共享引用",
+  "title": "字典成员判断省去临时引用",
+  "mechanism": "对精确字符串键，只在复核键身份和表指针后以值槽非空判定命中，省去取值强引用。",
+  "source": "Objects/dictobject.c · _PyDict_Contains_KnownHash",
+  "related": "仅覆盖 key in dict 的布尔结果。p05 处理字典迭代，dict[key] 仍要返回实际对象。",
+  "links": [
+    "sh91bias",
+    "p05"
+  ],
+  "decision": "不建议",
+  "conclusion": "Facebook W8 −0.16%，正序 +1.05%，反序 −1.38%。",
+  "notes": [
+    "独立诊断中每批成员判断由 20.31 降至 6.06 µs。仅保留校准后的 sh91pv 与 sh91pk 计时。"
+  ],
+  "family": "字典成员判断",
+  "rank": 420,
+  "identity": {
+    "patch": "sh91member.patch",
+    "sha256": "b52058c46d7627811e146609646a3f4a7b2d2fa4f84b13c7d3c7ba4e412af9de",
+    "commit": "0c2a0715f15a3efa02d54ed431b610cb926800a0"
+  },
+  "rows": [
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W8",
+      "card": "5",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-share5-1215-91fd/derived/screen-pairs.csv#arm=sh91member,w=8",
+      "note": "未采到同板活动",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 187439.98013307294,
+          "b": 189408.03619279878,
+          "la": 8.90209155,
+          "lb": 8.786477,
+          "ref": "sh91m1w8ab1-a → sh91m1w8ab1-b",
+          "cpu": 1.7176779420342125
+        },
+        {
+          "order": "BA",
+          "a": 189531.40137720032,
+          "b": 186923.54692614885,
+          "la": 8.80783455,
+          "lb": 8.98031755,
+          "ref": "sh91m1w8ba1-a → sh91m1w8ba1-b",
+          "cpu": -0.1967475350842851
+        }
+      ]
+    }
+  ]
+}

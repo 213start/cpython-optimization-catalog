@@ -1,0 +1,60 @@
+{
+  "id": "S21",
+  "group": "返回与唤醒",
+  "title": "提前登记线程返回信号",
+  "mechanism": "识别重复的返回序列后，在前一个位置返回时登记，连续第 64 次返回时再判断是否停放。",
+  "source": "Python/ceval_gil.c · PyEval_RestoreThread",
+  "related": "沿用 S20 的条件停放，改变登记时刻。S22、S23 分别调整停放条件。",
+  "links": [
+    "S20",
+    "S22",
+    "S23"
+  ],
+  "decision": "不建议",
+  "conclusion": "Facebook W8 −1.57%，正序 +0.67%，反序 −3.81%。",
+  "notes": [
+    "独立诊断中，10,994 次停放尝试有 6,410 次超时，4,549 次正常唤醒，35 次状态已改变。"
+  ],
+  "family": "条件停放与唤醒",
+  "rank": 721,
+  "identity": {
+    "patch": "staggerpublish.patch",
+    "sha256": "e32d850f388c280b42053583dabc0e1479e8d32b5df18d8b76b9b13cc43bc650"
+  },
+  "rows": [
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W8",
+      "card": "5",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-mutex-card15-20261215/derived/wake5-pairs.csv#stage=S21,w=8",
+      "note": "未采到同板活动",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 186049.28196138708,
+          "b": 187293.37529190505,
+          "la": 9.006575500000002,
+          "lb": 5.8445765,
+          "ref": "s21w8-cp5-s21g1-f8g0-1-base → s21w8-cp5-s21g1-f8g0-2-staggerpublish",
+          "cpu": 1.6488777084736173,
+          "note": "P95 -3.01%"
+        },
+        {
+          "order": "BA",
+          "a": 192844.75437952293,
+          "b": 185500.15595361093,
+          "la": 8.543507049999999,
+          "lb": 5.822786000000001,
+          "ref": "s21w8-cp5-s21g2-f8g0-2-base → s21w8-cp5-s21g2-f8g0-1-staggerpublish",
+          "cpu": 0.9446320141852649,
+          "note": "P95 +2.81%"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "id": "S13",
+  "group": "原生调用调度",
+  "title": "根据短调用返回提示让行",
+  "mechanism": "同址调用多次在 1–16 µs 内返回且仍有同伴在途时，后来线程最多按 1.5 µs 预算让行。",
+  "source": "Python/ceval_gil.c · PyEval_SaveThread / PyEval_RestoreThread",
+  "related": "沿用 S12 的有界查找，改用实测调用时长。S13R 为独立复验，S13G 为其他并发档，均使用同一补丁。",
+  "links": [
+    "S12",
+    "S14"
+  ],
+  "decision": "保留观察",
+  "conclusion": "Facebook W8 初筛 +1.15%，复验 +3.49%，合计 4/4 提速。W1 −10.86%，W2 −5.07%。",
+  "notes": [
+    "W8 初筛和复验的每批 CPU 分别增加 3.74%、4.19%。独立诊断未见分配器等待减少。仅保留为 W8 研究候选。"
+  ],
+  "family": "原生调用入口错峰",
+  "rank": 612,
+  "identity": {
+    "patch": "staggerack.patch",
+    "sha256": "64b98c284733688830c232419f9113a7a67b2bbeefa31b904ef37448d6a4f49f"
+  },
+  "rows": [
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W1",
+      "card": "5",
+      "stage": "扩档",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-mutex-card15-20261215/derived/card5-throughput-pairs.csv#stage=S13G,w=1",
+      "note": "未采到同板活动。S13G 其他线程档",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 66144.29313244647,
+          "b": 59181.657978702206,
+          "la": 1.9899825100000001,
+          "lb": 2.3314669,
+          "ref": "s13g1-cp5-s13g1-f1g0-1-base → s13g1-cp5-s13g1-f1g0-2-staggerack",
+          "cpu": 11.857039303326244,
+          "note": "P95 +12.55%"
+        },
+        {
+          "order": "BA",
+          "a": 66475.84282790021,
+          "b": 59040.409266669376,
+          "la": 1.9761119,
+          "lb": 2.2951435900000003,
+          "ref": "s13g1-cp5-s13g2-f1g0-2-base → s13g1-cp5-s13g2-f1g0-1-staggerack",
+          "cpu": 12.875983874064412,
+          "note": "P95 +12.48%"
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W2",
+      "card": "5",
+      "stage": "扩档",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-mutex-card15-20261215/derived/card5-throughput-pairs.csv#stage=S13G,w=2",
+      "note": "未采到同板活动。S13G 其他线程档",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 108441.72137033446,
+          "b": 102407.62089290898,
+          "la": 2.7023257999999997,
+          "lb": 2.71850707,
+          "ref": "s13g2-cp5-s13g1-f2g0-1-base → s13g2-cp5-s13g1-f2g0-2-staggerack",
+          "cpu": 7.785818108658127,
+          "note": "P95 +2.96%"
+        },
+        {
+          "order": "BA",
+          "a": 107337.6571037927,
+          "b": 102416.78958226097,
+          "la": 2.7455338,
+          "lb": 2.7395616,
+          "ref": "s13g2-cp5-s13g2-f2g0-2-base → s13g2-cp5-s13g2-f2g0-1-staggerack",
+          "cpu": 5.860893885441243,
+          "note": "P95 +0.92%"
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W4",
+      "card": "5",
+      "stage": "扩档",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-mutex-card15-20261215/derived/card5-throughput-pairs.csv#stage=S13G,w=4",
+      "note": "未采到同板活动。S13G 其他线程档",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 163882.6579746718,
+          "b": 160277.11775431267,
+          "la": 3.4931767000000002,
+          "lb": 3.5435273,
+          "ref": "s13g4-cp5-s13g1-f4g0-1-base → s13g4-cp5-s13g1-f4g0-2-staggerack",
+          "cpu": 5.682479325844403,
+          "note": "P95 +1.87%"
+        },
+        {
+          "order": "BA",
+          "a": 160999.3368942577,
+          "b": 164519.9723938174,
+          "la": 3.56602427,
+          "lb": 3.4440186,
+          "ref": "s13g4-cp5-s13g2-f4g0-2-base → s13g4-cp5-s13g2-f4g0-1-staggerack",
+          "cpu": 0.7522488857767407,
+          "note": "P95 -3.09%"
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W8",
+      "card": "5",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-mutex-card15-20261215/derived/card5-throughput-pairs.csv#stage=S13,w=8",
+      "note": "未采到同板活动",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 187260.44094314304,
+          "b": 190299.97415224565,
+          "la": 9.006886549999999,
+          "lb": 8.75317855,
+          "ref": "s13w8-cp5-s13w81-f8g0-1-base → s13w8-cp5-s13w81-f8g0-2-staggerack",
+          "cpu": 4.101131010875725,
+          "note": "P95 -5.09%"
+        },
+        {
+          "order": "BA",
+          "a": 186905.6344396511,
+          "b": 188178.92829247707,
+          "la": 8.971594,
+          "lb": 8.819431999999999,
+          "ref": "s13w8-cp5-s13w82-f8g0-2-base → s13w8-cp5-s13w82-f8g0-1-staggerack",
+          "cpu": 3.3838571097373427,
+          "note": "P95 -4.80%"
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W8",
+      "card": "5",
+      "stage": "独立复验",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-mutex-card15-20261215/derived/card5-throughput-pairs.csv#stage=S13R,w=8",
+      "note": "未采到同板活动。S13R 换序复验，BA 先跑",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 190626.5224952656,
+          "b": 201628.52069847693,
+          "la": 8.762475499999999,
+          "lb": 5.62060545,
+          "ref": "s13rw8-cp5-s13rw81-f8g0-2-base → s13rw8-cp5-s13rw81-f8g0-1-staggerack",
+          "cpu": 1.8112462679533925,
+          "note": "P95 -7.39%"
+        },
+        {
+          "order": "AB",
+          "a": 188565.2365731029,
+          "b": 190846.55751945602,
+          "la": 8.969566,
+          "lb": 8.57151795,
+          "ref": "s13rw8-cp5-s13rw82-f8g0-1-base → s13rw8-cp5-s13rw82-f8g0-2-staggerack",
+          "cpu": 6.571605490973398,
+          "note": "P95 -4.63%"
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W16",
+      "card": "5",
+      "stage": "扩档",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-mutex-card15-20261215/derived/card5-throughput-pairs.csv#stage=S13G,w=16",
+      "note": "未采到同板活动。S13G 其他线程档",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 195066.5926381762,
+          "b": 195826.5711084425,
+          "la": 16.036006989999997,
+          "lb": 16.19105969,
+          "ref": "s13g16-cp5-s13g1-f16g0-1-base → s13g16-cp5-s13g1-f16g0-2-staggerack",
+          "cpu": 9.350994656497713,
+          "note": "P95 -0.00%"
+        },
+        {
+          "order": "BA",
+          "a": 196969.4822204371,
+          "b": 191297.17873999293,
+          "la": 15.914242,
+          "lb": 16.190624109999998,
+          "ref": "s13g16-cp5-s13g2-f16g0-2-base → s13g16-cp5-s13g2-f16g0-1-staggerack",
+          "cpu": 0.6254110858837203,
+          "note": "P95 +2.07%"
+        }
+      ]
+    }
+  ],
+  "aliases": [
+    "S13G",
+    "S13R",
+    "staggerack"
+  ]
+}

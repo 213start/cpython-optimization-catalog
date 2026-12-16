@@ -1,0 +1,57 @@
+{
+  "id": "S22",
+  "group": "返回与唤醒",
+  "title": "只差一人时跳过停放",
+  "mechanism": "准备停放时若只差最后一名则继续运行，已停放者仍等原到齐信号。",
+  "source": "Python/ceval_gil.c · PyEval_RestoreThread",
+  "related": "沿用 S21 提前通知，按当前缺席人数判断。S23 使用历史结果。",
+  "links": [
+    "S21",
+    "S23"
+  ],
+  "decision": "不建议",
+  "conclusion": "Facebook W8 +0.22%，正序 +1.06%，反序 −0.62%。",
+  "notes": [],
+  "family": "条件停放与唤醒",
+  "rank": 722,
+  "identity": {
+    "patch": "staggersingle.patch",
+    "sha256": "c8196a11c576ca0e71bc3e7c090677d406d8f2b041ec3b6f4a5b9e01d0a50df1"
+  },
+  "rows": [
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W8",
+      "card": "5",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-mutex-card15-20261215/derived/wake5-pairs.csv#stage=S22,w=8",
+      "note": "未采到同板活动",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 187296.17469912744,
+          "b": 189274.65684434318,
+          "la": 8.910806000000001,
+          "lb": 6.26112305,
+          "ref": "s22cw8-cp5-s22g1-f8g0-1-base → s22cw8-cp5-s22g1-f8g0-2-staggersingle",
+          "cpu": 1.2500658579966517,
+          "note": "P95 -4.11%"
+        },
+        {
+          "order": "BA",
+          "a": 189598.61930834735,
+          "b": 188432.0770645448,
+          "la": 8.7961135,
+          "lb": 5.861800049999999,
+          "ref": "s22cw8-cp5-s22g2-f8g0-2-base → s22cw8-cp5-s22g2-f8g0-1-staggersingle",
+          "cpu": 1.8862982830743613,
+          "note": "P95 -0.90%"
+        }
+      ]
+    }
+  ]
+}

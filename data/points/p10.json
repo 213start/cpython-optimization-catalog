@@ -1,0 +1,123 @@
+{
+  "id": "p10",
+  "group": "容器与对象",
+  "title": "复用闭包 cell 对象",
+  "mechanism": "清除原值并解除 GC 跟踪后，使用上限 32 个对象的空闲链表复用 cell。",
+  "source": "Objects/cellobject.c · PyCell_New / cell_dealloc，Include/internal/pycore_freelist_state.h",
+  "related": "纳入 p12d、p12t、p12r，尚未单独移除复验。",
+  "links": [
+    "p12d",
+    "p12t",
+    "p12r"
+  ],
+  "decision": "仅组合",
+  "conclusion": "Facebook W4 −1.40%（0/2）。CPU 闭包用例改善，三个模型均无稳定单项收益。",
+  "notes": [],
+  "family": "闭包单元复用",
+  "rank": 350,
+  "identity": {
+    "patch": "p10.patch",
+    "sha256": "9f08b22cb2e830c2a5e0eba7841a270802dcdac3481e880e56cc88147fe0d9f8",
+    "commit": "598e8c2d836d8c3b042e99278385661782198d0e"
+  },
+  "rows": [
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W4",
+      "card": "7",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P95",
+      "ref": "cpython-probes-20261214/derived/pairs.csv#p10,s1,f4g0",
+      "note": "同板活动 2/2 对，每批 CPU +1.60%（2 对）",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 166743.04026683216,
+          "b": 163679.46509351677,
+          "la": 3.2948931500000005,
+          "lb": 3.3973083499999994,
+          "ref": "s1-p10-f4g0-1-base → s1-p10-f4g0-1-p10",
+          "cpu": 2.140328067473174,
+          "note": "同板活动采样 18 次"
+        },
+        {
+          "order": "BA",
+          "a": 162927.45806897595,
+          "b": 161364.7563338476,
+          "la": 3.3810314999999997,
+          "lb": 3.4341165,
+          "ref": "s1-p10-f4g0-2-base → s1-p10-f4g0-2-p10",
+          "cpu": 1.0599409428434514,
+          "note": "同板活动采样 12 次"
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS128 · 关 GIL",
+      "w": "W1",
+      "card": "7",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-probes-20261214/derived/pairs.csv#p10,s1,r1g0",
+      "note": "同板活动 2/2 对，串行计时",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 20246.738180858913,
+          "b": 21648.160310711683,
+          "la": 6.347179412841797,
+          "lb": 5.940675735473633,
+          "ref": "s1-p10-r1g0-1-base → s1-p10-r1g0-1-p10",
+          "note": "同板活动采样 9 次"
+        },
+        {
+          "order": "BA",
+          "a": 21644.285260446988,
+          "b": 20221.895898864703,
+          "la": 5.946874618530273,
+          "lb": 6.368160247802734,
+          "ref": "s1-p10-r1g0-2-base → s1-p10-r1g0-2-p10",
+          "note": "同板活动采样 5 次"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "动态批量 · 关 GIL",
+      "w": "单 rank",
+      "card": "7",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "目标 token/s",
+      "lat": "步时",
+      "ref": "cpython-probes-20261214/derived/pairs.csv#p10,s1,h1g0",
+      "note": "同板活动 2/2 对",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 103.95520884336258,
+          "b": 104.48165860159226,
+          "la": 576.0173123236746,
+          "lb": 573.1149447802454,
+          "ref": "s1-p10-h1g0-1-base → s1-p10-h1g0-1-p10",
+          "note": "同板活动采样 36 次"
+        },
+        {
+          "order": "BA",
+          "a": 101.55092969907545,
+          "b": 100.81876427691644,
+          "la": 589.6548675373197,
+          "lb": 593.9370555616915,
+          "ref": "s1-p10-h1g0-2-base → s1-p10-h1g0-2-p10",
+          "note": "同板活动采样 31 次"
+        }
+      ]
+    }
+  ]
+}

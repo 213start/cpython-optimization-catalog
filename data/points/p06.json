@@ -1,0 +1,91 @@
+{
+  "id": "p06",
+  "group": "调用与栈帧",
+  "title": "扩大 C 方法调用特化的接收者范围",
+  "mechanism": "描述符允许时让子类接收者继续命中无参数、快速及带关键字的 C 方法调用特化。",
+  "source": "Python/bytecodes.c · _CALL_METHOD_DESCRIPTOR_NOARGS / FAST / FAST_WITH_KEYWORDS",
+  "related": "处理 C 描述符调用，区别于 p01v 的 Python 实例转发。纳入三个修正组合。",
+  "links": [
+    "p01v",
+    "p12d",
+    "p12t",
+    "p12r"
+  ],
+  "decision": "仅组合",
+  "conclusion": "Facebook W4 +1.10%、HSTU +0.85%，各仅 1/2 提速。",
+  "notes": [],
+  "family": "C 方法特化",
+  "rank": 240,
+  "identity": {
+    "patch": "p06.patch",
+    "sha256": "b2bd302dfdc257e52a64fdb2fe682b4e6a7e93378486b64adcb4a26ce137c62f",
+    "commit": "486b379a4d58148fc94f285a9f481c70e73da9e1"
+  },
+  "rows": [
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W4",
+      "card": "7",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P95",
+      "ref": "cpython-probes-20261214/derived/pairs.csv#p06,s1,f4g0",
+      "note": "同板活动 2/2 对，每批 CPU +0.06%（1 对）",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 162663.42599378724,
+          "b": 167360.61636578434,
+          "la": 3.39253465,
+          "lb": 3.329022,
+          "ref": "s1-p06-f4g0-1-base → s1-p06-f4g0-1-p06",
+          "note": "同板活动采样 13 次"
+        },
+        {
+          "order": "BA",
+          "a": 163858.83127876444,
+          "b": 162743.2461468777,
+          "la": 3.36883035,
+          "lb": 3.3823315000000003,
+          "ref": "s1-p06-f4g0-2-base → s1-p06-f4g0-2-p06",
+          "cpu": 0.06074713800128251,
+          "note": "同板活动采样 16 次"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "动态批量 · 关 GIL",
+      "w": "单 rank",
+      "card": "7",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "目标 token/s",
+      "lat": "步时",
+      "ref": "cpython-probes-20261214/derived/pairs.csv#p06,s1,h1g0",
+      "note": "同板活动 2/2 对",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 101.49956755439305,
+          "b": 99.56139952952692,
+          "la": 589.9532524403185,
+          "lb": 601.4379095006734,
+          "ref": "s1-p06-h1g0-1-base → s1-p06-h1g0-1-p06",
+          "note": "同板活动采样 36 次"
+        },
+        {
+          "order": "BA",
+          "a": 101.48861267015596,
+          "b": 105.15387862507839,
+          "la": 590.0169331766665,
+          "lb": 569.4511774834245,
+          "ref": "s1-p06-h1g0-2-base → s1-p06-h1g0-2-p06",
+          "note": "同板活动采样 33 次"
+        }
+      ]
+    }
+  ]
+}

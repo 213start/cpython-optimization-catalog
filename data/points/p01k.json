@@ -1,0 +1,24 @@
+{
+  "id": "p01k",
+  "group": "调用与栈帧",
+  "title": "仅转发带关键字的实例调用",
+  "mechanism": "只在关键字名元组非空时走普通 __call__ 直接转发。",
+  "source": "Objects/call.c · _PyObject_MakeTpCall",
+  "related": "收窄 p01 的适用条件，p01v 按参数预留位判断。",
+  "links": [
+    "p01",
+    "p01v"
+  ],
+  "decision": "过程版本",
+  "conclusion": "仅 CPU 短测，带关键字调用耗时降 44.28%，单参数调用耗时增 8.14%。",
+  "notes": [],
+  "family": "可调用实例的传参",
+  "rank": 211,
+  "identity": {
+    "patch": "p01k.patch",
+    "sha256": "ac38c9c86196f8d377593733151590361cbd443fd3fd145cab5be22293a232db",
+    "commit": "9178aa8623089bd45cccb048e2852906e0c65789"
+  },
+  "rows": [],
+  "scope": "仅 CPU 短测"
+}

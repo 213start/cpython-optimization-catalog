@@ -1,0 +1,56 @@
+{
+  "id": "S19",
+  "group": "返回与唤醒",
+  "title": "下一名线程到达即结束等待",
+  "mechanism": "同址连续返回仍在第 16 次登记、第 64 次检查，看到后一名同伴到达即可继续。",
+  "source": "Python/ceval_gil.c · PyEval_RestoreThread",
+  "related": "S18 等到预测人数，S19 只等下一名，保留原有预算。",
+  "links": [
+    "S18"
+  ],
+  "decision": "不建议",
+  "conclusion": "Facebook W8 −2.68%，0/2 提速，P99 增加 2.89%。",
+  "notes": [],
+  "family": "返回时的短等待",
+  "rank": 713,
+  "identity": {
+    "patch": "staggernext.patch",
+    "sha256": "7d94351d3a444707b9c5240883ee0e3ec60bb0c37720c17095665bd528a10ef1"
+  },
+  "rows": [
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W8",
+      "card": "5",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-mutex-card15-20261215/derived/ret5-pairs.csv#stage=S19,w=8",
+      "note": "未采到同板活动",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 189202.63592463892,
+          "b": 185824.06431996342,
+          "la": 8.835405,
+          "lb": 8.9857205,
+          "ref": "s19w8-cp5-s19g1-f8g0-1-base → s19w8-cp5-s19g1-f8g0-2-staggernext",
+          "cpu": 0.4940131880223797,
+          "note": "P95 +2.58%"
+        },
+        {
+          "order": "BA",
+          "a": 192541.41167464925,
+          "b": 185676.19695299596,
+          "la": 8.6567505,
+          "lb": 9.010007,
+          "ref": "s19w8-cp5-s19g2-f8g0-2-base → s19w8-cp5-s19g2-f8g0-1-staggernext",
+          "cpu": 0.9819158418171714,
+          "note": "P95 +3.78%"
+        }
+      ]
+    }
+  ]
+}

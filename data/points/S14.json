@@ -1,0 +1,58 @@
+{
+  "id": "S14",
+  "group": "原生调用调度",
+  "title": "按主动切出频率启停错峰",
+  "mechanism": "每 256 次符合条件的入口采样一次线程资源用量，按主动切出与 CPU 时间之比启停 S13。",
+  "source": "Python/ceval_gil.c · PyEval_SaveThread / PyEval_RestoreThread",
+  "related": "沿用 S13 的短调用提示，增加低争用旁路。没有验证低线程保护效果。",
+  "links": [
+    "S13"
+  ],
+  "decision": "不建议",
+  "conclusion": "Facebook W8 −1.48%，正序 −6.43%，反序 +3.47%。",
+  "notes": [
+    "两组原版吞吐相差约 6.65%。主动切出也可能来自管道或 I/O，无法识别具体竞争对象。"
+  ],
+  "family": "原生调用入口错峰",
+  "rank": 613,
+  "identity": {
+    "patch": "staggerauto.patch",
+    "sha256": "5c3380698020b3a40c20e62579f6da8f82b6034e70654fffe5970d040460092d"
+  },
+  "rows": [
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W8",
+      "card": "5",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-mutex-card15-20261215/derived/card5-throughput-pairs.csv#stage=S14,w=8",
+      "note": "未采到同板活动",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 199744.37959669885,
+          "b": 186893.71468113584,
+          "la": 5.880489,
+          "lb": 8.9478905,
+          "ref": "s14w8-cp5-s14g1-f8g0-1-base → s14w8-cp5-s14g1-f8g0-2-staggerauto",
+          "cpu": 3.0040388665751205,
+          "note": "P95 +7.16%"
+        },
+        {
+          "order": "BA",
+          "a": 187296.1651931396,
+          "b": 193794.94684280595,
+          "la": 8.989243,
+          "lb": 8.507463499999998,
+          "ref": "s14w8-cp5-s14g2-f8g0-2-base → s14w8-cp5-s14g2-f8g0-1-staggerauto",
+          "cpu": 3.3652747820690054,
+          "note": "P95 -5.12%"
+        }
+      ]
+    }
+  ]
+}

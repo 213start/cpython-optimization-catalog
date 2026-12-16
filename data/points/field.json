@@ -1,0 +1,57 @@
+{
+  "id": "field",
+  "group": "属性访问",
+  "title": "缓存确认后直取实例字段",
+  "mechanism": "同一类型版本下确认默认读取且无同名类属性，字段命中时跳过钩子查找。",
+  "source": "Objects/typeobject.c · _Py_slot_tp_getattr_hook / cached_type_value_is",
+  "related": "首版在字段缺失后重复查找。lookup 增加缺失路径。",
+  "links": [
+    "lookup",
+    "guard"
+  ],
+  "decision": "过程版本",
+  "conclusion": "Facebook W8 −0.18%（1/2），未通过初筛。",
+  "notes": [],
+  "family": "属性钩子与字段读取",
+  "rank": 111,
+  "identity": {
+    "patch": "field.patch",
+    "sha256": "547918e75517ace179dc6a5dbab41f0cc307a5dc80ccff33a2e29e7e310ea4ae"
+  },
+  "rows": [
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W8",
+      "card": "6",
+      "stage": "首版初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-mp6-20261215/derived/pairs.csv#field,F,W8",
+      "note": "早期版本，不并入 guard。每批 CPU −2.61%。",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 187052.453249251,
+          "b": 185917.02191796017,
+          "la": 8.879423549999998,
+          "lb": 9.228466849999998,
+          "ref": "f1a → f1b",
+          "cpu": -1.8950024349045025,
+          "note": "HBM 3406 → 3406 MiB"
+        },
+        {
+          "order": "BA",
+          "a": 188293.72813846404,
+          "b": 188742.7815188685,
+          "la": 8.8342485,
+          "lb": 8.9004295,
+          "ref": "f2a → f2b",
+          "cpu": -3.3287585338341197,
+          "note": "HBM 3406 → 3406 MiB"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "p08",
+  "group": "容器与对象",
+  "title": "扩大线程私有列表的增长余量",
+  "mechanism": "容量 32 至 1023、独占引用且每次只增长一项时，将预留比例从 1/8 调至 1/4。",
+  "source": "Objects/listobject.c · list_resize",
+  "related": "只影响列表扩容，未纳入组合。",
+  "links": [],
+  "decision": "不建议",
+  "conclusion": "Facebook W4 −0.11%（1/2），需额外空间。",
+  "notes": [],
+  "family": "列表容量",
+  "rank": 330,
+  "identity": {
+    "patch": "p08.patch",
+    "sha256": "aba86e1d7997270ed5aaaf811557e4264661141fc4b3d949c59d69a441e4e34e",
+    "commit": "8f345509910f2aa1fc8b75144f3fdfdeec040462"
+  },
+  "rows": [
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W4",
+      "card": "7",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P95",
+      "ref": "cpython-probes-20261214/derived/pairs.csv#p08,s1,f4g0",
+      "note": "同板活动 0/2 对，每批 CPU +0.42%（2 对）",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 163052.2231047169,
+          "b": 167163.6497241322,
+          "la": 3.3896745,
+          "lb": 3.3200956500000003,
+          "ref": "s1-p08-f4g0-1-base → s1-p08-f4g0-1-p08",
+          "cpu": -2.815202099655356
+        },
+        {
+          "order": "BA",
+          "a": 167854.51993784393,
+          "b": 163259.75007406148,
+          "la": 3.284379,
+          "lb": 3.3850775,
+          "ref": "s1-p08-f4g0-2-base → s1-p08-f4g0-2-p08",
+          "cpu": 3.6483496206412447
+        }
+      ]
+    }
+  ]
+}

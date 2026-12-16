@@ -1,0 +1,60 @@
+{
+  "id": "S18",
+  "group": "返回与唤醒",
+  "title": "连续返回到第 64 次再等",
+  "mechanism": "同址连续返回第 16 次登记，第 64 次仍未达到前组人数时短等。",
+  "source": "Python/ceval_gil.c · PyEval_RestoreThread",
+  "related": "S19 放宽到达条件，S20 将忙等改成条件停放。",
+  "links": [
+    "S16",
+    "S19",
+    "S20"
+  ],
+  "decision": "不建议",
+  "conclusion": "Facebook W8 −1.24%，0/2 提速。P99 降 33.97%，CPU 增 5.64%。",
+  "notes": [
+    "单线程预算 160 µs、整组预算 240 µs。原版轨迹中能连续出现 64 次的主要是 _Py_read 返回，可能依赖管道协议。"
+  ],
+  "family": "返回时的短等待",
+  "rank": 712,
+  "identity": {
+    "patch": "staggerrun.patch",
+    "sha256": "7982d3bb211222a6e757f356af8f1e8e101fd5b4561d2025a0553eaf0143b66c"
+  },
+  "rows": [
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W8",
+      "card": "5",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-mutex-card15-20261215/derived/ret5-pairs.csv#stage=S18,w=8",
+      "note": "未采到同板活动",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 187099.41905371172,
+          "b": 184854.47058617533,
+          "la": 8.990057,
+          "lb": 5.839049950000001,
+          "ref": "s18w8-cp5-s18g1-f8g0-1-base → s18w8-cp5-s18g1-f8g0-2-staggerrun",
+          "cpu": 5.972711437525069,
+          "note": "P95 -2.83%"
+        },
+        {
+          "order": "BA",
+          "a": 187683.14844643074,
+          "b": 185290.67704808706,
+          "la": 8.9296635,
+          "lb": 5.9928535,
+          "ref": "s18w8-cp5-s18g2-f8g0-2-base → s18w8-cp5-s18g2-f8g0-1-staggerrun",
+          "cpu": 5.31085105770448,
+          "note": "P95 -2.85%"
+        }
+      ]
+    }
+  ]
+}

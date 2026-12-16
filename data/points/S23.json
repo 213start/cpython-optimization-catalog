@@ -1,0 +1,60 @@
+{
+  "id": "S23",
+  "group": "返回与唤醒",
+  "title": "按近期超时比例减少停放",
+  "mechanism": "按缺席人数分别记录最近 8 次停放结果，超时超过一半时每 8 次机会只尝试 1 次。",
+  "source": "Python/ceval_gil.c · PyEval_RestoreThread",
+  "related": "沿用 S21 提前通知，与 S22 的固定人数判断分开测试。",
+  "links": [
+    "S21",
+    "S22",
+    "S17"
+  ],
+  "decision": "不建议",
+  "conclusion": "Facebook W8 −0.61%，0/2 提速，P99 降 0.43%。",
+  "notes": [
+    "两次候选均出现超过 60 ms 的回执空档。尚未确定具体成因，完整时段均计入结果。"
+  ],
+  "family": "条件停放与唤醒",
+  "rank": 723,
+  "identity": {
+    "patch": "staggeroutcome.patch",
+    "sha256": "322920bd9b91cadbabd8352e7ded2ef3fc0eb076501a7c35f34a09f72365176d"
+  },
+  "rows": [
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W8",
+      "card": "5",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-mutex-card15-20261215/derived/wake5-pairs.csv#stage=S23,w=8",
+      "note": "未采到同板活动",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 190006.21295104624,
+          "b": 188563.42883168973,
+          "la": 8.771743999999998,
+          "lb": 8.69596255,
+          "ref": "s23w8-cp5-s23g1-f8g0-1-base → s23w8-cp5-s23g1-f8g0-2-staggeroutcome",
+          "cpu": -0.7590948292023669,
+          "note": "P95 -0.27%"
+        },
+        {
+          "order": "BA",
+          "a": 190758.42878634555,
+          "b": 189872.67846023222,
+          "la": 8.64511945,
+          "lb": 8.644687949999998,
+          "ref": "s23w8-cp5-s23g2-f8g0-2-base → s23w8-cp5-s23g2-f8g0-1-staggeroutcome",
+          "cpu": 0.8699903372672013,
+          "note": "P95 +0.23%"
+        }
+      ]
+    }
+  ]
+}

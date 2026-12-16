@@ -1,0 +1,116 @@
+{
+  "id": "B",
+  "group": "属性访问",
+  "title": "保留内联值的字段读取特化",
+  "mechanism": "精确实例字典物化后，若仍指向有效内联值，允许 LOAD_ATTR 继续特化。",
+  "source": "Python/specialize.c · specialize_dict_access / specialize_dict_access_inline",
+  "related": "作用于字节码特化。A、guard 位于通用属性钩子。",
+  "links": [
+    "A",
+    "guard"
+  ],
+  "decision": "保留观察",
+  "conclusion": "HSTU +3.21%（2/2），每对均有同板活动。Facebook W4 仅 1/2 提速。",
+  "notes": [],
+  "family": "实例字段特化",
+  "rank": 120,
+  "identity": {
+    "patch": "split.patch",
+    "sha256": "7d4678f646b8b123b25db0520729b893ab6079541942c968d91b8c88c2901e8c"
+  },
+  "rows": [
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W4",
+      "card": "7",
+      "stage": "早期验证",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P95",
+      "ref": "卡7原入口验证/paired.csv#B,Facebook,W4",
+      "note": "每对均有同板活动，A、B 共享原版对照。",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 152264.2423619624,
+          "b": 165677.10245636269,
+          "la": 4.002949649999998,
+          "lb": 3.354187,
+          "ref": "卡7原入口验证/paired.csv · fc2-1-pure → fc2-2-split"
+        },
+        {
+          "order": "BA",
+          "a": 169133.50974665728,
+          "b": 164694.83021127418,
+          "la": 3.3222464999999994,
+          "lb": 3.3963816499999995,
+          "ref": "卡7原入口验证/paired.csv · fc2-6-pure → fc2-5-split"
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS128 · 关 GIL",
+      "w": "W1",
+      "card": "7",
+      "stage": "早期验证",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "卡7原入口验证/paired.csv#B,RecSDK,W1",
+      "note": "每对均有同板活动，A、B 共享原版对照。",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 20237.0,
+          "b": 20135.0,
+          "la": 7.150412,
+          "lb": 6.609201,
+          "ref": "卡7原入口验证/paired.csv · rc2-1-pure → rc2-2-split"
+        },
+        {
+          "order": "BA",
+          "a": 20169.0,
+          "b": 20188.0,
+          "la": 6.480217,
+          "lb": 6.474733,
+          "ref": "卡7原入口验证/paired.csv · rc2-6-pure → rc2-5-split"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "动态批量 · 关 GIL",
+      "w": "单 rank",
+      "card": "7",
+      "stage": "早期验证",
+      "control": "原版",
+      "unit": "目标 token/s",
+      "lat": "步时",
+      "ref": "卡7原入口验证/paired.csv#B,HSTU,W1",
+      "note": "每对均有同板活动，A、B 共享原版对照。",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 95.50630515043493,
+          "b": 96.98386727430778,
+          "la": 626.9743123836815,
+          "lb": 617.422275301069,
+          "ref": "卡7原入口验证/paired.csv · hc2-1-pure → hc2-2-split"
+        },
+        {
+          "order": "BA",
+          "a": 100.37933146463237,
+          "b": 105.27521796819111,
+          "la": 596.5371469035745,
+          "lb": 568.7948327790946,
+          "ref": "卡7原入口验证/paired.csv · hc2-6-pure → hc2-5-split"
+        }
+      ]
+    }
+  ],
+  "aliases": [
+    "split"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "S11",
+  "group": "原生调用调度",
+  "title": "同一原生调用入口定时错峰",
+  "mechanism": "脱离解释器后，对间隔 16 µs 至 1 ms 的同址重复调用，按 2 µs 间距预约进入时刻。",
+  "source": "Python/ceval_gil.c · PyEval_SaveThread",
+  "related": "S12 改槽位冲突处理，S13 改用实际返回提示。",
+  "links": [
+    "S12",
+    "S13"
+  ],
+  "decision": "不建议",
+  "conclusion": "Facebook W8 +0.76%，2/2 提速，反序仅 +0.06%。",
+  "notes": [
+    "时间预算 8 µs。独立诊断中，THPVariable_clear 路径有 2,005,781 次因槽位冲突跳过，实际短等 0 次。"
+  ],
+  "family": "原生调用入口错峰",
+  "rank": 610,
+  "identity": {
+    "patch": "stagger.patch",
+    "sha256": "a8c395407ecf5c805182f0db7989a6110f14aa769f2ee6451ab22c76d8852905"
+  },
+  "rows": [
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W8",
+      "card": "5",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-mutex-card15-20261215/derived/card5-throughput-pairs.csv#stage=S11,w=8",
+      "note": "未采到同板活动",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 190408.3072191489,
+          "b": 193171.99497622522,
+          "la": 8.798620549999999,
+          "lb": 8.6612465,
+          "ref": "s11w8-cp5-s11w81-f8g0-1-base → s11w8-cp5-s11w81-f8g0-2-stagger",
+          "cpu": 0.9365456573059872,
+          "note": "P95 -2.36%"
+        },
+        {
+          "order": "BA",
+          "a": 189749.9793518026,
+          "b": 189870.0050573561,
+          "la": 8.70230305,
+          "lb": 8.82578455,
+          "ref": "s11w8-cp5-s11w82-f8g0-2-base → s11w8-cp5-s11w82-f8g0-1-stagger",
+          "cpu": -2.035694729470472,
+          "note": "P95 +1.24%"
+        }
+      ]
+    }
+  ]
+}

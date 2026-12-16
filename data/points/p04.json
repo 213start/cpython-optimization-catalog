@@ -1,0 +1,89 @@
+{
+  "id": "p04",
+  "group": "调用与栈帧",
+  "title": "直接初始化位置参数并跳过空槽",
+  "mechanism": "位置参数齐全，且无关键字、可变参数或仅限关键字参数时，直接填充帧槽，清理时跳过末尾空槽。",
+  "source": "Python/ceval.c · _PyEvalFramePushAndInit，Python/frame.c · _PyFrame_ClearLocals",
+  "related": "调整入帧与清帧，p02r 处理入帧前的绑定方法转发。",
+  "links": [
+    "p02r"
+  ],
+  "decision": "不建议",
+  "conclusion": "Facebook W4 −0.58%（0/2）。RecSDK +1.14%（1/2），无一致收益。",
+  "notes": [],
+  "family": "函数栈帧",
+  "rank": 230,
+  "identity": {
+    "patch": "p04.patch",
+    "sha256": "413ab462ad0c9d5e47e97cb82dd1dbcfc41f24fe5ac9d20ffda88b20e6fec04a",
+    "commit": "57458ad3dc309ca7dc26941fadffa38ad911f9a6"
+  },
+  "rows": [
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W4",
+      "card": "7",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P95",
+      "ref": "cpython-probes-20261214/derived/pairs.csv#p04,s1,f4g0",
+      "note": "同板活动 2/2 对，每批 CPU −0.27%（2 对）",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 167299.3588266701,
+          "b": 166609.07472863136,
+          "la": 3.3398597999999997,
+          "lb": 3.3369725,
+          "ref": "s1-p04-f4g0-1-base → s1-p04-f4g0-1-p04",
+          "cpu": 0.02617036749703594,
+          "note": "同板活动采样 13 次"
+        },
+        {
+          "order": "BA",
+          "a": 163642.71580198535,
+          "b": 162406.3712201724,
+          "la": 3.360593,
+          "lb": 3.4116925000000005,
+          "ref": "s1-p04-f4g0-2-base → s1-p04-f4g0-2-p04",
+          "cpu": -0.55813465480955,
+          "note": "同板活动采样 15 次"
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS128 · 关 GIL",
+      "w": "W1",
+      "card": "7",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-probes-20261214/derived/pairs.csv#p04,s1,r1g0",
+      "note": "同板活动 2/2 对，串行计时",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 20597.11513505768,
+          "b": 21523.78155926577,
+          "la": 6.34002685546875,
+          "lb": 6.040096282958984,
+          "ref": "s1-p04-r1g0-1-base → s1-p04-r1g0-1-p04",
+          "note": "同板活动采样 9 次"
+        },
+        {
+          "order": "BA",
+          "a": 21249.01890627919,
+          "b": 20777.25670783965,
+          "la": 6.144523620605469,
+          "lb": 6.184101104736328,
+          "ref": "s1-p04-r1g0-2-base → s1-p04-r1g0-2-p04",
+          "note": "同板活动采样 7 次"
+        }
+      ]
+    }
+  ]
+}

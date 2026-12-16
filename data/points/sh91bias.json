@@ -1,0 +1,57 @@
+{
+  "id": "sh91bias",
+  "group": "共享引用",
+  "title": "延迟计数对象直接原子减引用",
+  "mechanism": "仅在延迟计数标记及完整偏置同时存在时，用一次原子减法替换共享减引用的 CAS 循环。",
+  "source": "Objects/object.c · _Py_DecRefSharedIsDead",
+  "related": "仍写共享对象头。与 sh91member 在调用方省掉临时引用的做法不同。",
+  "links": [
+    "sh91member"
+  ],
+  "decision": "不建议",
+  "conclusion": "Facebook W8 −0.87%，0/2 提速。每批 CAS 失败 84.83 → 16.21 次。",
+  "notes": [
+    "仅限 64 位、未启用引用调试的自由线程构建。保留状态低位和未命中时的合并、入队及释放语义。"
+  ],
+  "family": "共享减引用",
+  "rank": 410,
+  "identity": {
+    "patch": "sh91bias.patch",
+    "sha256": "7ac463c8009450090fdfbbdf2cd5708b842543d6403b01ce6add3349fb7a5a75",
+    "commit": "64671e156f69e9a3dca5204a8983176121e53464"
+  },
+  "rows": [
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W8",
+      "card": "5",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-share5-1215-91fd/derived/screen-pairs.csv#arm=sh91bias,w=8",
+      "note": "未采到同板活动",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 187485.19364772993,
+          "b": 186584.99856478447,
+          "la": 8.911183999999999,
+          "lb": 8.9966755,
+          "ref": "sh91b1w8ab1-a → sh91b1w8ab1-b",
+          "cpu": 0.6480103622217959
+        },
+        {
+          "order": "BA",
+          "a": 191212.95408805757,
+          "b": 188803.8599170016,
+          "la": 8.72898045,
+          "lb": 8.817423,
+          "ref": "sh91b1w8ba1-a → sh91b1w8ba1-b",
+          "cpu": 1.4254833967096037
+        }
+      ]
+    }
+  ]
+}

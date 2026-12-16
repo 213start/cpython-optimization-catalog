@@ -1,0 +1,86 @@
+{
+  "id": "p09",
+  "group": "容器与对象",
+  "title": "转移切片引用并简化元组 GC 检查",
+  "mechanism": "两参数切片直接交出起止值的所有权，同时缩短下标元组的 GC 跟踪检查。",
+  "source": "Python/bytecodes.c · BUILD_SLICE，Objects/tupleobject.c · _PyTuple_FromStackRefStealOnSuccess",
+  "related": "p09s 单独保留切片所有权转移。",
+  "links": [
+    "p09s"
+  ],
+  "decision": "不建议",
+  "conclusion": "RecSDK +0.24%、HSTU −0.60%，各 1/2 提速。二维和四维下标短测均变慢。",
+  "notes": [],
+  "family": "切片与下标元组",
+  "rank": 340,
+  "identity": {
+    "patch": "p09.patch",
+    "sha256": "fcea9c27c281bdc357dd56f562084018c276e80f5f224650e90e0c023f9ac77a",
+    "commit": "ca494031a42c8549e8ba3c3d91db3d6c4aa682d1"
+  },
+  "rows": [
+    {
+      "model": "RecSDK",
+      "scene": "BS128 · 关 GIL",
+      "w": "W1",
+      "card": "7",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-probes-20261214/derived/pairs.csv#p09,s1,r1g0",
+      "note": "同板活动 1/2 对，串行计时",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 19661.301612797495,
+          "b": 21544.610856720574,
+          "la": 6.553411483764648,
+          "lb": 6.0443878173828125,
+          "ref": "s1-p09-r1g0-1-base → s1-p09-r1g0-1-p09",
+          "note": "同板活动采样 2 次"
+        },
+        {
+          "order": "BA",
+          "a": 21623.275944705212,
+          "b": 19654.236991541704,
+          "la": 5.982875823974609,
+          "lb": 6.717920303344727,
+          "ref": "s1-p09-r1g0-2-base → s1-p09-r1g0-2-p09"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "动态批量 · 关 GIL",
+      "w": "单 rank",
+      "card": "7",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "目标 token/s",
+      "lat": "步时",
+      "ref": "cpython-probes-20261214/derived/pairs.csv#p09,s1,h1g0",
+      "note": "同板活动 2/2 对",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 104.52024441723776,
+          "b": 106.33287503710898,
+          "la": 572.9033675137907,
+          "lb": 563.1372233573347,
+          "ref": "s1-p09-h1g0-1-base → s1-p09-h1g0-1-p09",
+          "note": "同板活动采样 20 次"
+        },
+        {
+          "order": "BA",
+          "a": 102.71313239567516,
+          "b": 99.70259823867606,
+          "la": 582.9829020239413,
+          "lb": 600.586153799668,
+          "ref": "s1-p09-h1g0-2-base → s1-p09-h1g0-2-p09",
+          "note": "同板活动采样 34 次"
+        }
+      ]
+    }
+  ]
+}

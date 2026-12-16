@@ -1,0 +1,194 @@
+{
+  "id": "S02",
+  "group": "线程与锁",
+  "title": "互斥锁跳过让出循环",
+  "mechanism": "自由线程构建将 MAX_SPIN_COUNT 从 40 改成 0，竞争时直接尝试停放。",
+  "source": "Python/lock.c · _PyMutex_LockTimed",
+  "related": "与 S01 改同一分支。停放前仍要检查锁状态，可能无需休眠。",
+  "links": [
+    "S01"
+  ],
+  "decision": "不建议",
+  "conclusion": "Facebook W8 +0.66%，仅 1/2 提速。CPU W4 共享字典写入 −59.32%。",
+  "notes": [
+    "卡 15 的 W4、W16 两对均小幅上升，均未独立复验。W8 正序 P99 增加 45.73%。"
+  ],
+  "family": "互斥锁等待策略",
+  "rank": 511,
+  "identity": {
+    "patch": "park-vs-base.patch",
+    "sha256": "ee2a8ae3dab85e0c1aaa7acbc8b372d545aaba6917f7e80dc76761bfd3ef5d7f"
+  },
+  "rows": [
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W1",
+      "card": "15",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-mutex-card15-20261215/derived/fb01-pairs.csv#stage=SCREEN,cmp=park/base,w=1",
+      "note": "未采到同板活动。与 S01 共用本组原版",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 65084.675147434216,
+          "b": 64831.547225316506,
+          "la": 2.0314746,
+          "lb": 2.1708768,
+          "ref": "mx15-screen1-f1g0-2-base-a1 → mx15-screen1-f1g0-3-park-a1",
+          "cpu": 0.2881539499243413,
+          "note": "P95 +1.55%"
+        },
+        {
+          "order": "BA",
+          "a": 66045.51855786891,
+          "b": 66262.3187951123,
+          "la": 2.0307223,
+          "lb": 2.0069146,
+          "ref": "mx15-screen2-f1g0-2-base-a1 → mx15-screen2-f1g0-1-park-a1",
+          "cpu": -0.29928915996485506,
+          "note": "P95 -1.24%"
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W2",
+      "card": "15",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-mutex-card15-20261215/derived/fb01-pairs.csv#stage=SCREEN,cmp=park/base,w=2",
+      "note": "未采到同板活动。与 S01 共用本组原版",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 106637.76224391742,
+          "b": 109643.93631415127,
+          "la": 2.80578478,
+          "lb": 2.6673807,
+          "ref": "mx15-screen1-f2g0-2-base-a1 → mx15-screen1-f2g0-3-park-a1",
+          "cpu": -2.099927035521809,
+          "note": "P95 -3.43%"
+        },
+        {
+          "order": "BA",
+          "a": 108125.93560135341,
+          "b": 107115.78149147407,
+          "la": 2.7285077,
+          "lb": 2.5300648999999997,
+          "ref": "mx15-screen2-f2g0-2-base-a1 → mx15-screen2-f2g0-1-park-a1",
+          "cpu": -0.616244507232877,
+          "note": "P95 -4.78%"
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W4",
+      "card": "15",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-mutex-card15-20261215/derived/fb01-pairs.csv#stage=SCREEN,cmp=park/base,w=4",
+      "note": "未采到同板活动。与 S01 共用本组原版",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 163745.26998776494,
+          "b": 165699.5829646576,
+          "la": 3.4902894000000004,
+          "lb": 3.5592512999999997,
+          "ref": "mx15-screen1-f4g0-2-base-a1 → mx15-screen1-f4g0-3-park-a1",
+          "cpu": -1.5752125915383552,
+          "note": "P95 +0.42%"
+        },
+        {
+          "order": "BA",
+          "a": 163464.0448876312,
+          "b": 163902.24341722383,
+          "la": 3.4841424,
+          "lb": 3.4512346000000003,
+          "ref": "mx15-screen2-f4g0-2-base-a1 → mx15-screen2-f4g0-1-park-a1",
+          "cpu": 0.29862334442374294,
+          "note": "P95 -0.38%"
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W8",
+      "card": "15",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-mutex-card15-20261215/derived/fb01-pairs.csv#stage=SCREEN,cmp=park/base,w=8",
+      "note": "未采到同板活动。与 S01 共用本组原版",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 198481.20112965483,
+          "b": 194140.39712219549,
+          "la": 5.851897550000001,
+          "lb": 8.527971,
+          "ref": "mx15-screen1-f8g0-2-base-a1 → mx15-screen1-f8g0-3-park-a1",
+          "cpu": -2.896890917739958,
+          "note": "P95 +2.82%"
+        },
+        {
+          "order": "BA",
+          "a": 193127.10410182906,
+          "b": 199889.42377845116,
+          "la": 8.569369499999999,
+          "lb": 7.9390030000000005,
+          "ref": "mx15-screen2-f8g0-2-base-a1 → mx15-screen2-f8g0-1-park-a1",
+          "cpu": -0.3870374361878648,
+          "note": "P95 -3.53%"
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W16",
+      "card": "15",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-mutex-card15-20261215/derived/fb01-pairs.csv#stage=SCREEN,cmp=park/base,w=16",
+      "note": "未采到同板活动。与 S01 共用本组原版",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 194043.23250017752,
+          "b": 196376.6691886846,
+          "la": 15.852581399999998,
+          "lb": 15.69066889,
+          "ref": "mx15-screen1-f16g0-2-base-a1 → mx15-screen1-f16g0-3-park-a1",
+          "cpu": -0.6625588117286307,
+          "note": "P95 -1.08%"
+        },
+        {
+          "order": "BA",
+          "a": 193829.12773176015,
+          "b": 194915.4944006574,
+          "la": 15.796805099999998,
+          "lb": 15.7345861,
+          "ref": "mx15-screen2-f16g0-2-base-a1 → mx15-screen2-f16g0-1-park-a1",
+          "cpu": -0.2509138073099715,
+          "note": "P95 -0.36%"
+        }
+      ]
+    }
+  ]
+}

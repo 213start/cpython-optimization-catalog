@@ -1,0 +1,59 @@
+{
+  "id": "S16",
+  "group": "返回与唤醒",
+  "title": "同一位置集中返回时限时等待",
+  "mechanism": "对同址稀疏返回按上组到达人数预测本组人数，重新附着前最多按 80 µs 组预算短等。",
+  "source": "Python/ceval_gil.c · PyEval_RestoreThread",
+  "related": "S17 依据上一组是否迟到决定等待，S18 改为连续返回计数。",
+  "links": [
+    "S17",
+    "S18"
+  ],
+  "decision": "不建议",
+  "conclusion": "Facebook W8 −0.37%，0/2 提速，P99 增加 20.11%。",
+  "notes": [
+    "同一位置连续两次间隔至少 128 次返回后才记录。以 500 µs 分组，前组有 4–32 名到达者才参与预测。"
+  ],
+  "family": "返回时的短等待",
+  "rank": 710,
+  "identity": {
+    "patch": "staggergroup.patch",
+    "sha256": "c4952eebd43490cdb16ed8790065b56fac68ccef97355ea147c4519ab78c9e7d"
+  },
+  "rows": [
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W8",
+      "card": "5",
+      "stage": "初筛",
+      "control": "原版",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-mutex-card15-20261215/derived/ret5-pairs.csv#stage=S16,w=8",
+      "note": "未采到同板活动",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 187991.61658254275,
+          "b": 187768.577296754,
+          "la": 8.849585549999999,
+          "lb": 9.30999395,
+          "ref": "s16w8-cp5-s16g1-f8g0-1-base → s16w8-cp5-s16g1-f8g0-2-staggergroup",
+          "cpu": 1.4973641054996767,
+          "note": "P95 +4.80%"
+        },
+        {
+          "order": "BA",
+          "a": 198336.8639851235,
+          "b": 197098.16939553368,
+          "la": 5.7911755000000005,
+          "lb": 7.819453500000001,
+          "ref": "s16w8-cp5-s16g2-f8g0-2-base → s16w8-cp5-s16g2-f8g0-1-staggergroup",
+          "cpu": 0.8635482917229265,
+          "note": "P95 +1.85%"
+        }
+      ]
+    }
+  ]
+}
