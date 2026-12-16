@@ -2,7 +2,7 @@
   "id": "S17",
   "group": "返回时序",
   "title": "前一组迟到时跳过等待",
-  "mechanism": "若上一组内有人在 80 µs 预算后到达，则跳过下一组的重新附着前等待。",
+  "mechanism": "同组中若有线程在首个登记至少 80 µs 后才登记，下一组就跳过附着前的等待。",
   "source": "Python/ceval_gil.c · PyEval_RestoreThread",
   "related": "S16 的超时反馈变体。S23 按停放结果和缺席人数反馈，两者触发依据不同。",
   "links": [
@@ -56,7 +56,7 @@
   ],
   "area": "多线程与同步",
   "decision_scope": "",
-  "reason": "根据上组超时跳过等待，仍未消除等待代价，吞吐和 CPU 均变差。",
+  "reason": "迟到标记不等于实际等待超时。未测该条件的命中率，两对吞吐均降，不据此推断具体回退原因。",
   "coverage_reason": "只做 W8 正反序筛查。两次都慢于原版，未进入独立复验和扩档。",
   "coverage_basis": "return",
   "cpu_widths": []

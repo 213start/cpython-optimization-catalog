@@ -59,7 +59,7 @@
   ],
   "area": "多线程与同步",
   "decision_scope": "",
-  "reason": "提前通知降低了 P99，换序后吞吐转负。正序还出现一次约 73 ms 的慢请求。",
+  "reason": "提前通知降低了 P99，但反序吞吐下降。正序候选有一次约 67 ms 的回执空档，8 个线程各有 68–73 ms 慢请求。",
   "coverage_reason": "只测 W8。两种顺序未同时提速，未进入复验和其他并发档。",
   "coverage_basis": "wake",
   "cpu_widths": []

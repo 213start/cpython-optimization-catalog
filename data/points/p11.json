@@ -129,7 +129,8 @@
           "cpu": -3.6881649707111275,
           "p99": -21.031635710238927
         }
-      ]
+      ],
+      "recommended": true
     },
     {
       "model": "Facebook",
@@ -243,9 +244,9 @@
     }
   ],
   "area": "标准库与 I/O",
-  "decision_scope": "仅 Facebook W1 无缓冲管道",
+  "decision_scope": "仅 Facebook BS128 W1 关 GIL · 同类无缓冲管道",
   "reason": "W1 的六对复测全部提速，W4 只有一半提速。其他输入方式不能沿用该结论。",
-  "coverage_reason": "只有 Facebook 使用该派发管道，W1、W4 各初筛两对再复测六对。读 50 行的 CPU 用例只配置 W1。",
+  "coverage_reason": "卡 7 三套入口中只有 Facebook 使用该管道，W1、W4 各初筛两对再复测六对。CPU 短测仅 W1，按整组 50 行写读计时。",
   "coverage_basis": "io",
   "cpu_widths": [
     "W1"

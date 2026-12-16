@@ -121,7 +121,8 @@
           "cpu": -0.7167643953154612,
           "p99": 2.960787891081784
         }
-      ]
+      ],
+      "recommended": true
     },
     {
       "model": "Facebook",
@@ -255,7 +256,8 @@
           "cpu": -1.5378016704965636,
           "p99": -1.859102972407567
         }
-      ]
+      ],
+      "recommended": true
     },
     {
       "model": "Facebook",
@@ -546,7 +548,7 @@
     "p11"
   ],
   "area": "跨子系统组合",
-  "decision_scope": "仅 Facebook 关 GIL W1、W4",
+  "decision_scope": "仅 Facebook BS128 关 GIL W1、W4",
   "reason": "这两档的吞吐与 P95 同时改善。W8 只快 0.93% 且六对 P95 均升。其他模型未确认收益。",
   "coverage_reason": "先独立确认 W1、W4，再补原版吞吐较高的 W8。开 GIL 只做 W1、W4 敏感性检查。RecSDK 沿用串行入口。",
   "coverage_basis": "combo",

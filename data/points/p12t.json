@@ -54,5 +54,12 @@
       "Facebook",
       "W4"
     ]
+  ],
+  "aux_config": "BS128 · 关 GIL",
+  "primary_rows": [
+    1,
+    2,
+    4,
+    5
   ]
 }

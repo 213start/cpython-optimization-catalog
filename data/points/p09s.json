@@ -9,7 +9,7 @@
     "p09"
   ],
   "decision": "不采用",
-  "conclusion": "CPU W1 二维下标耗时 +0.14%，四维 +4.20%。",
+  "conclusion": "W1 动态切片下标耗时 +0.14%（仅 3/8 省时）。四维对照 +4.20%。",
   "notes": [],
   "family": "切片与下标元组",
   "rank": 2520,
@@ -23,10 +23,14 @@
   "primary_table": "ref-p05-08",
   "area": "解释执行与调用",
   "decision_scope": "",
-  "reason": "去掉元组 GC 改动后两种下标仍变慢，没有独立整模收益证据。",
+  "reason": "只有二维用例执行改动的 BUILD_SLICE，未稳定省时。四维的切片是编译期常量，不计作该改动的回退。",
   "coverage_reason": "只为拆分 p09 的切片改动，沿用二维、四维 W1 短测。没有整模排程，未记录进一步取舍。",
   "coverage_basis": "vector",
   "cpu_widths": [
     "W1"
+  ],
+  "primary_rows": [
+    7,
+    8
   ]
 }

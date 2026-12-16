@@ -326,7 +326,7 @@
   "area": "对象模型与容器",
   "decision_scope": "不替换旧 A",
   "reason": "不替换旧 A。直接比较没有稳定增量，普通类单线程 attrgetter 短测还慢了 5.53%。",
-  "coverage_reason": "W4 初筛两对同向才追加复验和旧 A 对照。整模未测 W1。HSTU 并发入口固定开 GIL，未纳入。",
+  "coverage_reason": "W4 初筛两对提速，追加四对复验。另四对直接与旧 A 比较以核实增量。HSTU 并发入口开 GIL，未纳入。",
   "coverage_basis": "attr",
   "cpu_widths": [
     "W1",

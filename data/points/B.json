@@ -28,7 +28,7 @@
       "control": "原版",
       "unit": "样本/s",
       "lat": "P95",
-      "ref": "卡7原入口验证/paired.csv#B,Facebook,W4",
+      "ref": "卡7原入口验证/paired.csv#candidate=split,model=Facebook",
       "note": "每对均有同板活动，A、B 共享原版对照。",
       "pairs": [
         {
@@ -58,7 +58,7 @@
       "control": "原版",
       "unit": "样本/s",
       "lat": "P99",
-      "ref": "卡7原入口验证/paired.csv#B,RecSDK,W1",
+      "ref": "卡7原入口验证/paired.csv#candidate=split,model=RecSDK",
       "note": "每对均有同板活动，A、B 共享原版对照。",
       "pairs": [
         {
@@ -88,7 +88,7 @@
       "control": "原版",
       "unit": "目标 token/s",
       "lat": "步时",
-      "ref": "卡7原入口验证/paired.csv#B,HSTU,W1",
+      "ref": "卡7原入口验证/paired.csv#candidate=split,model=HSTU",
       "note": "每对均有同板活动，A、B 共享原版对照。",
       "pairs": [
         {
@@ -116,8 +116,10 @@
   ],
   "area": "解释执行与调用",
   "decision_scope": "待独立复验",
-  "reason": "HSTU 只有两对且均有同板活动。Facebook 和 RecSDK 都只有一半配对提速。",
-  "coverage_reason": "卡 7 只按三套原入口各做两对。RecSDK 固定 W1，HSTU 用单 rank，未记录更多档位的取舍。",
+  "reason": "HSTU 两对都有同板活动。Facebook 与 RecSDK 均只有一对提速。W1 短测的特化命中不能证明整模收益。",
+  "coverage_reason": "三模型原入口各做两对，RecSDK 固定 W1。另在两套构建中做了 W1 字段读取短测，未记录其他档位的取舍。",
   "coverage_basis": "old",
-  "cpu_widths": []
+  "cpu_widths": [
+    "W1"
+  ]
 }

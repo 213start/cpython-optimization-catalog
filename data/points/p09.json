@@ -85,7 +85,7 @@
   ],
   "area": "解释执行与调用",
   "decision_scope": "",
-  "reason": "二维、四维下标的 CPU 耗时分别增加 1.60%、8.53%，两套模型也未稳定提速。",
+  "reason": "两模型均未稳定提速。二维下标耗时增 1.60%，四维增 8.53%。四维的切片是常量，不能把回退归给动态切片。",
   "coverage_reason": "动态切片见于 RecSDK 串行和 HSTU 单 rank，Facebook 诊断计数为零。下标短测脚本仅配置 W1。",
   "coverage_basis": "cpucard",
   "cpu_widths": [

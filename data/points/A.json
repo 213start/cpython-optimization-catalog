@@ -13,7 +13,8 @@
   "decision": "采用",
   "conclusion": "RecSDK BS8 W2 +4.39%（8/8），BS128 W1 −0.57%。",
   "notes": [
-    "卡 15 受控入口由工作线程直接续发。卡 7 使用原入口。两个入口的补丁文件哈希一致。"
+    "卡 15 受控入口由工作线程直接续发。卡 7 使用原入口。两个入口的补丁文件哈希一致。",
+    "卡 15 的前向 CPU 只计前向至流同步前，未混入整批工作线程 CPU。RecSDK W1、W2 及 Facebook W2 的前向 CPU 变化依次为 −1.98%、−6.06%、−1.16%。"
   ],
   "family": "钩子调用与实例字段查找",
   "rank": 3110,
@@ -109,7 +110,7 @@
       "control": "原版",
       "unit": "样本/s",
       "lat": "P95",
-      "ref": "卡7原入口验证/paired.csv#A,Facebook,W4",
+      "ref": "卡7原入口验证/paired.csv#candidate=hook,model=Facebook",
       "note": "每对均有同板活动，A、B 共享原版对照。",
       "pairs": [
         {
@@ -139,7 +140,7 @@
       "control": "原版",
       "unit": "样本/s",
       "lat": "P99",
-      "ref": "卡7原入口验证/paired.csv#A,RecSDK,W1",
+      "ref": "卡7原入口验证/paired.csv#candidate=hook,model=RecSDK",
       "note": "每对均有同板活动，A、B 共享原版对照。",
       "pairs": [
         {
@@ -314,7 +315,8 @@
           "lb": 4.859692,
           "ref": "2026-12-11-卡上验证/results/paired-rounds.csv · trial01 · r8-w2-base → r8-w2-hook"
         }
-      ]
+      ],
+      "recommended": true
     },
     {
       "model": "HSTU",
@@ -325,7 +327,7 @@
       "control": "原版",
       "unit": "目标 token/s",
       "lat": "步时",
-      "ref": "卡7原入口验证/paired.csv#A,HSTU,W1",
+      "ref": "卡7原入口验证/paired.csv#candidate=hook,model=HSTU",
       "note": "每对均有同板活动，A、B 共享原版对照。",
       "pairs": [
         {
@@ -353,7 +355,7 @@
     "属性访问"
   ],
   "area": "对象模型与容器",
-  "decision_scope": "仅 RecSDK BS8 W2",
+  "decision_scope": "仅卡 15 受控入口 · RecSDK BS8 W2 关 GIL",
   "reason": "关 GIL 直接续发时，八对吞吐均升且 P99 均降。BS128 串行与其他模型未稳定复现。",
   "coverage_reason": "卡 15 用 W1、W2 检查小批量共享开销。卡 7 沿用 RecSDK 串行、Facebook W4 和 HSTU 单 rank 入口，其他档位未记录。",
   "coverage_basis": "old",

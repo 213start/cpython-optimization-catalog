@@ -197,6 +197,6 @@
       "0/4"
     ]
   ],
-  "note": "关 GIL。按公共墙钟除以总访问次数，负值更快。早期构建路径不一致，单列供追溯。来源 cpython-mp6-20261215/derived/micro.csv。",
+  "note": "关 GIL。check1、check2、check3 分别测 field、lookup、guard。公共墙钟除以总访问次数，每进程 3 轮取中位数，每用例 4 对。负值更快。早期构建路径不同，guard 的 check4 换序复测另列，不并入同路径对照。来源为 cpython-mp6-20261215/derived/micro.csv。",
   "key": "ref-field-11"
 }

@@ -9,6 +9,91 @@ ROOT = Path(__file__).resolve().parents[1]
 URL = (ROOT / 'index.html').as_uri()
 
 
+def check_branches(page,width):
+    def open_panel():
+        if width<=1000 and not page.locator('#categoryDialog').is_visible():
+            page.locator('#direction').click()
+
+    def check_open(expected):
+        actual=page.locator('.fold[aria-expanded="true"]').count()
+        assert actual==expected and page.locator('.subgroups:not([hidden])').count()==expected, actual
+
+    def choose(name):
+        open_panel()
+        page.locator('button[data-group="'+name+'"]').click()
+
+    open_panel()
+    groups=page.locator('.fold').count()
+    check_open(groups)
+    page.locator('#collapse').click()
+    check_open(0)
+    for i in (0,1):
+        page.locator('.fold').nth(i).click()
+    check_open(2)
+    assert page.locator('.item:visible').count()==page.locator('.item').count()
+    choose('多线程与同步')
+    check_open(2)
+    assert page.locator('.group-heading:visible').count()==1
+    choose('多线程与同步 / 停放与唤醒')
+    assert 'S20' in page.locator('.item:visible .ident').all_text_contents()
+    check_open(2)
+    open_panel()
+    page.locator('#expand').click()
+    check_open(groups)
+    page.locator('#collapse').click()
+    check_open(0)
+    assert 'S20' in page.locator('.item:visible .ident').all_text_contents()
+    choose('多线程与同步')
+    check_open(1)
+    choose('解释执行与调用')
+    check_open(2)
+    choose('')
+    check_open(2)
+    open_panel()
+    page.locator('#expand').click()
+    if width<=1000:
+        page.keyboard.press('Escape')
+    page.locator('#reset').click()
+    check_open(groups)
+    assert page.evaluate('scrollY')==0
+
+
+def check_scopes(page):
+    def visible():
+        return set(page.locator('.item:visible .ident').all_text_contents())
+    def select(model='',width='',scene='',status='采用'):
+        for name,value in [('model',model),('width',width),('scene',scene),('status',status)]:
+            page.locator('#'+name).select_option(value)
+        return visible()
+
+    assert 'p12r' not in select('Facebook','W8')
+    assert 'A' not in select('Facebook','W4')
+    assert 'p11' not in select('Facebook','W4')
+    assert 'p12r' in select('Facebook','W4','BS128 · 关 GIL')
+    assert 'p12r' not in select('Facebook','W4','BS128 · 开 GIL')
+    assert 'p11' in select('Facebook','W1','BS128 · 关 GIL')
+    assert 'A' in select('RecSDK','W2','BS8 · 关 GIL')
+    assert 'A' not in select('RecSDK','W2','BS128 · 关 GIL')
+    assert not select('CPU 短测')
+    assert 'p12r' in select('Facebook','W8',status='不采用')
+    assert page.locator('#point-p12r .badge').inner_text()=='不采用'
+    assert '0.93%' in page.locator('#point-p12r .matched').inner_text()
+    page.locator('#reset').click()
+    page.locator('#query').fill('RecSDK W8')
+    assert 'p12r' not in visible()
+    page.locator('#query').fill('BS128 W2 RecSDK')
+    assert 'A' not in visible()
+    page.locator('#query').fill('CALL_FUNCTION_EX')
+    assert page.locator('#archive-match').is_visible()
+    page.locator('#query').fill('LOAD_GLOBAL_MODULE')
+    assert page.locator('#context-match').is_visible()
+    page.locator('#query').fill('_CALL_METHOD_DESCRIPTOR_FAST_WITH_KEYWORDS')
+    assert 'p06' in visible()
+    page.locator('#reset').click()
+    assert 'B' in select('CPU 短测','W1',status='')
+    page.locator('#reset').click()
+
+
 def check(page, width, height):
     problems = []
     page.on('pageerror', lambda error: problems.append(str(error)))
@@ -27,6 +112,7 @@ def check(page, width, height):
     assert len(ids) == int(page.locator('.stats dd').nth(1).text_content())
     assert page.locator('.pairs').count() == int(page.locator('.stats dd').nth(2).text_content())
     assert page.locator('.pairs tbody tr').count() == int(page.locator('.stats dd').nth(3).text_content())
+    check_branches(page,width)
     for k in ids:
         page.locator(f'#point-{k} .jump').click()
         page.wait_for_function("k=>location.hash==='#detail-'+k", arg=k)
@@ -60,20 +146,7 @@ def check(page, width, height):
     page.locator('#query').fill('no-such-operation-12345')
     assert page.locator('#empty').is_visible()
     page.locator('#clear').click()
-    if width > 1000:
-        page.locator('button[data-group="多线程与同步"]').click()
-        assert page.locator('.group-heading:visible').count()==1
-        assert page.locator('.subgroups:visible').count()==1
-        page.locator('button[data-group="多线程与同步 / 停放与唤醒"]').click()
-    else:
-        page.locator('#direction').select_option('多线程与同步 / 停放与唤醒')
-    assert 'S20' in page.locator('.item:visible .ident').all_text_contents()
-    page.locator('#reset').click()
-    page.locator('#model').select_option('Facebook')
-    page.locator('#width').select_option('W8')
-    page.locator('#status').select_option('采用')
-    assert 'p12r' in page.locator('.item:visible .ident').all_text_contents()
-    page.locator('#reset').click()
+    check_scopes(page)
     page.locator('#model').select_option('CPU 短测')
     page.locator('#width').select_option('W1')
     assert 'p09s' in page.locator('.item:visible .ident').all_text_contents()

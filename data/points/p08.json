@@ -7,7 +7,7 @@
   "related": "只影响列表扩容，未纳入组合。",
   "links": [],
   "decision": "不采用",
-  "conclusion": "Facebook W4 −0.11%（1/2），列表容量 352 → 360。",
+  "conclusion": "Facebook W4 −0.11%（1/2）。351 项推导式容量 352 → 360。",
   "notes": [],
   "family": "列表容量",
   "rank": 3310,
@@ -52,7 +52,7 @@
   ],
   "area": "对象模型与容器",
   "decision_scope": "",
-  "reason": "追加扩容次数减少，但额外占用 8 个指针位，整模没有确认收益。",
+  "reason": "整模没有确认提速。351 项推导式额外预留 8 个指针位，空间代价随实际大小变化。",
   "coverage_reason": "推导式短测只配置 W1。Facebook 每批约 702 次追加，实测 W4 两对，未记录其他档位的取舍。",
   "coverage_basis": "cpucard",
   "cpu_widths": [

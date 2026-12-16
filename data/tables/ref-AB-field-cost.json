@@ -1,0 +1,92 @@
+{
+  "ids": [
+    "A",
+    "B"
+  ],
+  "title": "A、B · CPU 短测 · 实例字段读取与字节码特化",
+  "headers": [
+    "构建",
+    "W1 场景",
+    "原版 ns/次",
+    "A ns/次",
+    "B ns/次",
+    "原版与 A 的指令",
+    "B 的指令"
+  ],
+  "rows": [
+    [
+      "GCC 14.2",
+      "预热前物化字典",
+      "96.428",
+      "91.692",
+      "24.869",
+      "LOAD_ATTR",
+      "LOAD_ATTR_INSTANCE_VALUE"
+    ],
+    [
+      "GCC 14.2",
+      "预热后物化字典",
+      "24.998",
+      "25.007",
+      "24.882",
+      "LOAD_ATTR_INSTANCE_VALUE",
+      "LOAD_ATTR_INSTANCE_VALUE"
+    ],
+    [
+      "GCC 14.2",
+      "未物化字典",
+      "25.012",
+      "25.003",
+      "24.877",
+      "LOAD_ATTR_INSTANCE_VALUE",
+      "LOAD_ATTR_INSTANCE_VALUE"
+    ],
+    [
+      "GCC 14.2",
+      "独立 slots 对照",
+      "23.740",
+      "23.874",
+      "23.639",
+      "LOAD_ATTR_SLOT",
+      "LOAD_ATTR_SLOT"
+    ],
+    [
+      "GCC 11.4",
+      "预热前物化字典",
+      "100.803",
+      "95.005",
+      "25.911",
+      "LOAD_ATTR",
+      "LOAD_ATTR_INSTANCE_VALUE"
+    ],
+    [
+      "GCC 11.4",
+      "预热后物化字典",
+      "25.901",
+      "26.001",
+      "25.901",
+      "LOAD_ATTR_INSTANCE_VALUE",
+      "LOAD_ATTR_INSTANCE_VALUE"
+    ],
+    [
+      "GCC 11.4",
+      "未物化字典",
+      "25.890",
+      "26.018",
+      "25.842",
+      "LOAD_ATTR_INSTANCE_VALUE",
+      "LOAD_ATTR_INSTANCE_VALUE"
+    ],
+    [
+      "GCC 11.4",
+      "独立 slots 对照",
+      "24.410",
+      "24.405",
+      "24.299",
+      "LOAD_ATTR_SLOT",
+      "LOAD_ATTR_SLOT"
+    ]
+  ],
+  "note": "卡 7，关 GIL。按 obj.value 循环墙钟除以读取次数，含循环开销。各构建每版仅一个进程，GCC 14.2 取 11 轮每轮 100 万次的中位数，GCC 11.4 取 9 轮每轮 50 万次的中位数。指令为预热后读取的 opcode。进程内重复不算独立配对，不能推算整模收益。来源为 2026-12-14-perf-cp314t-registry/卡7原入口验证/test_split.py 及 results/{unit1,rec-unit}-{pure,hook,split}/log.txt。",
+  "key": "ref-AB-field-cost"
+}

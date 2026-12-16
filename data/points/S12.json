@@ -2,7 +2,7 @@
   "id": "S12",
   "group": "原生调用错峰",
   "title": "错峰记录冲突后续查",
-  "mechanism": "保留 S11 的定时错峰，记录槽冲突后最多查 4 个相邻槽，均不可用则跳过。",
+  "mechanism": "沿用 S11 错峰，从首选槽起最多查 4 个槽。没有可用槽就跳过错峰。",
   "source": "Python/ceval_gil.c · PyEval_SaveThread",
   "related": "沿用 S11 的时间间隔，与原版对照，未直接测量相对 S11 的增量。",
   "links": [
@@ -61,7 +61,7 @@
     "原生调用调度"
   ],
   "decision_scope": "",
-  "reason": "解决槽冲突后，反序中间 80% 时段吞吐仍下降 0.11%，全程小幅提升不足以支持采用。",
+  "reason": "扩大查找范围后，反序去掉首尾各 10% 完成批次的吞吐仍降 0.11%。未验证槽冲突已消除。",
   "coverage_reason": "W8 未确认持续收益，止于两对初筛。同批只选 S13 做独立复验。",
   "coverage_basis": "start",
   "cpu_widths": []

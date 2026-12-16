@@ -1,12 +1,12 @@
 # CPython 优化实验台账
 
-**直接打开 [index.html](index.html)**。HTML 内含样式、脚本和全部展示数据，单独复制到其他电脑即可浏览，不需要启动服务。筛选只改变目录的可见项目。右上角可将完整目录和结论导出到 CSV。
+**直接打开 [index.html](index.html)**。HTML 内含样式、脚本和全部展示数据，单独复制到其他电脑即可浏览，不需要启动服务。目录显示当前筛选工况的建议和配对摘要，实测明细保留全部工况。右上角始终导出完整目录及各版本的适用限制。
 
 首次整理于 2026-12-16。范围为 CPython 3.14.6t 在 Facebook DLRM、RecSDK DLRM 和 HSTU 的近期源码优化，以及相关 CPU 短测。当前按 5 个运行时子系统和 1 个跨子系统组合区整理，共 40 个受测版本、90 组整模对照、271 对配对记录。以后以生成页面实时统计为准。
 
 ## 分类与采用口径
 
-参照 CPython 的解释器、调用协议、线程状态、同步、对象、内存管理和 I/O 文档，按直接修改的执行路径归类。一级类名只显示在导航和分组标题中。进入大类后可继续按二级方向筛选。
+参照 CPython 的解释器、调用协议、线程状态、同步、对象、内存管理和 I/O 文档，按直接修改的执行路径归类。一级类名只显示在导航和分组标题中。默认展开全部分类。点击箭头可独立开合一个大类，点击名称筛选，点击“全部大类”取消分类筛选。展开和收起不会重置搜索及筛选。窄屏通过分类按钮打开同一份目录。
 
 | 大类 | 归类范围 |
 |---|---|
@@ -18,6 +18,8 @@
 | 跨子系统组合 | 联合补丁与拆分对照，单列防止把组合收益归给成员 |
 
 每项有独立的“采用”或“不采用”建议、使用限制、原因和测试范围。建议只表示当前证据支持的工况，不表示已经部署。仅参与组合评估的成员按独立使用给建议。归档中没有说明某档为何未测时，不能把缺项写成测过但没有收益。
+
+模型、并发、批量、GIL 和采用建议须在同一条工况内匹配。无工况筛选时，某版本有至少一个推荐工况才显示“采用”。例如 p12r 在 Facebook 关 GIL 的 W1、W4 有采用依据，W8、开 GIL 和其他模型不属于该建议。全版本摘要与所选工况分列。
 
 CPU 短测与整模并发分列。要查某模型的线程档，请同时选模型和并发数。只选并发数时也能命中该档的 CPU 短测。卡 7 的 RecSDK 原入口为 W1，卡 6 可有并发记录。HSTU 的单 rank 是训练进程口径。
 
@@ -42,7 +44,9 @@ CPU 短测与整模并发分列。要查某模型的线程档，请同时选模�
 | [data/context.json](data/context.json) | 原版并发度、进程、框架配置及归因诊断 |
 | [data/catalog.json](data/catalog.json) | 版本、日期、基线及撤回记录 |
 | [build.py](build.py) 和 [web](web) | 标准库构建脚本及页面模板 |
-| [tests/check_ui.py](tests/check_ui.py) | 可选浏览器回归检查 |
+| [tests/check_data.py](tests/check_data.py) | 配对统计和数据完整性反例检查 |
+| [tests/check_ui.py](tests/check_ui.py) | 桌面与手机目录、跳转和导出回归检查 |
+| [tests/check_filters.py](tests/check_filters.py) | 逐项核对模型、线程数、批量与 GIL、采用建议的全部筛选组合 |
 
 ### 给已有优化点追加数据
 
@@ -54,8 +58,8 @@ CPU 短测与整模并发分列。要查某模型的线程档，请同时选模�
 
 1. 在 [data/points](data/points) 下复制同类记录，改成唯一编号 `<id>.json`，替换所有旧配对、身份、关系、描述和结论。`area` 是大类，`group` 是二级方向，`family` 相同且同一方向的变体共享明细表。`rank` 控制次序。新大类的简述写入 data/catalog.json 的 `areas`，无需修改页面模板。
 2. 记录 `source` 的文件与函数，在 `mechanism` 说清条件和动作。`identity` 记录补丁名、SHA-256 和已知提交。`links` 引用有关的已有编号。组合版还需填写 `members`。`aliases` 可纳入历史运行名。
-3. `decision` 选“采用”或“不采用”，采用时必须给出 `decision_scope`。在 `coverage_basis` 引用 data/catalog.json 中 `basis` 的证据条目。涉及 CPU 独立短测时填写 `cpu_widths`，其余填空数组。其他独立于主表的工况可填 `aux_scenes`，例如 p12t 的三方对照。
-4. 无独立整模配对时使用空 `rows`、明确的 `scope` 和指向补充表的 `primary_table`。在 [data/tables](data/tables) 中补齐该表的 `ids`、列名、行值与来源。未知收益不能记成 0%。
+3. `decision` 选“采用”或“不采用”。采用时给出 `decision_scope`，仅给提供采用依据的整模分组标记 `recommended: true`。未标记的初筛、其他模型和 CPU 短测不能借用该标记。在 `coverage_basis` 引用 data/catalog.json 中 `basis` 的证据条目。涉及 CPU 独立短测时填写 `cpu_widths`，其余填空数组。其他独立于主表的工况可填 `aux_scenes`，同时写明 `aux_config`，例如 p12t 的三方对照。
+4. 无独立整模配对时使用空 `rows`、明确的 `scope` 和指向补充表的 `primary_table`。在 [data/tables](data/tables) 中补齐该表的 `ids`、列名、行值与来源。该优化点的 `primary_rows` 明确列出需嵌入明细的行序号，从 1 开始，调整表格行序后同步核对。未知收益不能记成 0%。
 
 ### 生成和验证
 
@@ -64,12 +68,13 @@ CPU 短测与整模并发分列。要查某模型的线程档，请同时选模�
 ```powershell
 python -X utf8 -B build.py
 python -X utf8 -B build.py --check
+python -X utf8 -B tests/check_data.py
 git diff --check
 ```
 
 构建会检查重复编号、完全相同的补丁哈希、重复配对、关联目标、分组、缺列、数值和页面锚点。`--check` 只核对当前 HTML 与输入是否一致。检查通过后把本次数据改动与 `index.html` 一起提交。哈希不同的补丁仍可能使用同一种机制，需根据描述人工核对。
 
-可选的 `python -X utf8 -B tests/check_ui.py` 使用 Playwright。Windows 默认以无头模式检查 Edge，也可用 `CATALOG_BROWSER` 指定可用浏览器通道。首版已在 1440 × 950 和 390 × 844 逐项验证跳转、返回、筛选、展开与导出。
+可选的 `python -X utf8 -B tests/check_ui.py` 与 `python -X utf8 -B tests/check_filters.py` 使用 Playwright。Windows 默认以无头模式检查 Edge，也可用 `CATALOG_BROWSER` 指定可用浏览器通道。已在 1440 × 950 和 390 × 844 逐项验证跳转、返回、工况筛选、独立开合、全部展开、全部收起与导出。
 
 ## 初始版本的数据来源
 

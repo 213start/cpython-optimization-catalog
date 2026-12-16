@@ -58,7 +58,7 @@
   ],
   "area": "内存管理与回收",
   "decision_scope": "",
-  "reason": "重试减少后仍需更新共享字段，两对整模 CPU 用时都增加。",
+  "reason": "重试减少后仍需更新共享字段，两对的每批工作线程 CPU 用时均增加。",
   "coverage_reason": "W8 吞吐两对都下降，未扩测。W1 只做引用计数诊断，不能作为 W1 吞吐对照。",
   "coverage_basis": "share",
   "cpu_widths": []

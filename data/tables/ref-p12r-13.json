@@ -26,6 +26,6 @@
       "未比较完整梯度与权重"
     ]
   ],
-  "note": "RecSDK 补充检查覆盖原版及 p01、p02r、p03、p04、p06、p07、p09、p10、p01v、p12r。来源 cpython-probes-20261214/derived/runs.csv、rec-check.csv 和 12 月 14 日卡 7 实测记录。",
+  "note": "Facebook 检查点和 HSTU 训练次数是卡 7 全部 152 对有效主实验中对应模型的累计值。RecSDK 的补充检查单独完成，覆盖原版及 p01、p02r、p03、p04、p06、p07、p09、p10、p01v、p12r。来源为 cpython-probes-20261214/derived/runs.csv、rec-check.csv 和 12 月 14 日卡 7 实测记录。",
   "key": "ref-p12r-13"
 }
