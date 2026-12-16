@@ -19,5 +19,6 @@
     "commit": "9404f0578145a07b5d3d3afb5976f75a51d123f7"
   },
   "rows": [],
-  "scope": "仅 CPU 短测"
+  "scope": "仅 CPU 短测",
+  "primary_table": "ref-p05-08"
 }

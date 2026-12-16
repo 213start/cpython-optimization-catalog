@@ -30,7 +30,7 @@
       "unit": "样本/s",
       "lat": "P95",
       "ref": "cpython-probes-20261214/derived/pairs.csv#p01,s2,f1g0",
-      "note": "同板活动 0/4 对，每批 CPU +0.31%（4 对）",
+      "note": "同板活动 0/4 对",
       "pairs": [
         {
           "order": "AB",
@@ -112,7 +112,7 @@
       "unit": "样本/s",
       "lat": "P95",
       "ref": "cpython-probes-20261214/derived/pairs.csv#p01,s2,f4g0",
-      "note": "同板活动 0/4 对，每批 CPU +0.87%（4 对）",
+      "note": "同板活动 0/4 对",
       "pairs": [
         {
           "order": "AB",
