@@ -1,6 +1,6 @@
 {
   "id": "sh91member",
-  "group": "共享引用",
+  "group": "字典访问",
   "title": "字典成员判断省去临时引用",
   "mechanism": "对精确字符串键，只在复核键身份和表指针后以值槽非空判定命中，省去取值强引用。",
   "source": "Objects/dictobject.c · _PyDict_Contains_KnownHash",
@@ -9,13 +9,13 @@
     "sh91bias",
     "p05"
   ],
-  "decision": "不建议",
-  "conclusion": "Facebook W8 −0.16%，正序 +1.05%，反序 −1.38%。",
+  "decision": "不采用",
+  "conclusion": "W8 −0.16%。正序 +1.05%，反序 −1.38%。",
   "notes": [
     "独立诊断中每批成员判断由 20.31 降至 6.06 µs。仅保留校准后的 sh91pv 与 sh91pk 计时。"
   ],
   "family": "字典成员判断",
-  "rank": 420,
+  "rank": 3220,
   "identity": {
     "patch": "sh91member.patch",
     "sha256": "b52058c46d7627811e146609646a3f4a7b2d2fa4f84b13c7d3c7ba4e412af9de",
@@ -56,5 +56,15 @@
         }
       ]
     }
-  ]
+  ],
+  "area": "对象模型与容器",
+  "aliases": [
+    "共享引用",
+    "自由线程"
+  ],
+  "decision_scope": "",
+  "reason": "单次成员判断变快，但每批节省约 14 µs，仅占 W8 工作 CPU 的 0.39%，整模方向不一致。",
+  "coverage_reason": "W1 用于校准局部耗时。整模仅 W8 正反两对，未同时提速，停止扩档。",
+  "coverage_basis": "share",
+  "cpu_widths": []
 }

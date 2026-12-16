@@ -1,6 +1,6 @@
 {
   "id": "p09",
-  "group": "容器与对象",
+  "group": "切片指令",
   "title": "转移切片引用并简化元组 GC 检查",
   "mechanism": "两参数切片直接交出起止值的所有权，同时缩短下标元组的 GC 跟踪检查。",
   "source": "Python/bytecodes.c · BUILD_SLICE，Objects/tupleobject.c · _PyTuple_FromStackRefStealOnSuccess",
@@ -8,11 +8,11 @@
   "links": [
     "p09s"
   ],
-  "decision": "不建议",
-  "conclusion": "RecSDK +0.24%、HSTU −0.60%，各 1/2 提速。二维和四维下标短测均变慢。",
+  "decision": "不采用",
+  "conclusion": "RecSDK W1 +0.24%，HSTU −0.60%，均为 1/2。",
   "notes": [],
   "family": "切片与下标元组",
-  "rank": 340,
+  "rank": 2510,
   "identity": {
     "patch": "p09.patch",
     "sha256": "fcea9c27c281bdc357dd56f562084018c276e80f5f224650e90e0c023f9ac77a",
@@ -82,5 +82,13 @@
         }
       ]
     }
+  ],
+  "area": "解释执行与调用",
+  "decision_scope": "",
+  "reason": "二维、四维下标的 CPU 耗时分别增加 1.60%、8.53%，两套模型也未稳定提速。",
+  "coverage_reason": "动态切片见于 RecSDK 串行和 HSTU 单 rank，Facebook 诊断计数为零。下标短测脚本仅配置 W1。",
+  "coverage_basis": "cpucard",
+  "cpu_widths": [
+    "W1"
   ]
 }

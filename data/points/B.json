@@ -1,6 +1,6 @@
 {
   "id": "B",
-  "group": "属性访问",
+  "group": "字节码特化",
   "title": "保留内联值的字段读取特化",
   "mechanism": "精确实例字典物化后，若仍指向有效内联值，允许 LOAD_ATTR 继续特化。",
   "source": "Python/specialize.c · specialize_dict_access / specialize_dict_access_inline",
@@ -9,11 +9,11 @@
     "A",
     "guard"
   ],
-  "decision": "保留观察",
-  "conclusion": "HSTU +3.21%（2/2），每对均有同板活动。Facebook W4 仅 1/2 提速。",
+  "decision": "不采用",
+  "conclusion": "HSTU +3.21%（2/2），Facebook W4 +3.09%（1/2）。",
   "notes": [],
   "family": "实例字段特化",
-  "rank": 120,
+  "rank": 2410,
   "identity": {
     "patch": "split.patch",
     "sha256": "7d4678f646b8b123b25db0520729b893ab6079541942c968d91b8c88c2901e8c"
@@ -111,6 +111,13 @@
     }
   ],
   "aliases": [
-    "split"
-  ]
+    "split",
+    "属性访问"
+  ],
+  "area": "解释执行与调用",
+  "decision_scope": "待独立复验",
+  "reason": "HSTU 只有两对且均有同板活动。Facebook 和 RecSDK 都只有一半配对提速。",
+  "coverage_reason": "卡 7 只按三套原入口各做两对。RecSDK 固定 W1，HSTU 用单 rank，未记录更多档位的取舍。",
+  "coverage_basis": "old",
+  "cpu_widths": []
 }

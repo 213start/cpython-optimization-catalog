@@ -1,6 +1,6 @@
 {
   "id": "S02",
-  "group": "线程与锁",
+  "group": "互斥锁争用",
   "title": "互斥锁跳过让出循环",
   "mechanism": "自由线程构建将 MAX_SPIN_COUNT 从 40 改成 0，竞争时直接尝试停放。",
   "source": "Python/lock.c · _PyMutex_LockTimed",
@@ -8,13 +8,13 @@
   "links": [
     "S01"
   ],
-  "decision": "不建议",
-  "conclusion": "Facebook W8 +0.66%，仅 1/2 提速。CPU W4 共享字典写入 −59.32%。",
+  "decision": "不采用",
+  "conclusion": "W8 +0.66%（1/2）。CPU W4 共享字典 −59.32%。",
   "notes": [
     "卡 15 的 W4、W16 两对均小幅上升，均未独立复验。W8 正序 P99 增加 45.73%。"
   ],
   "family": "互斥锁等待策略",
-  "rank": 511,
+  "rank": 1120,
   "identity": {
     "patch": "park-vs-base.patch",
     "sha256": "ee2a8ae3dab85e0c1aaa7acbc8b372d545aaba6917f7e80dc76761bfd3ef5d7f"
@@ -190,5 +190,17 @@
         }
       ]
     }
+  ],
+  "area": "多线程与同步",
+  "decision_scope": "",
+  "reason": "直接停放使单把极短锁的 W8 吞吐下降 79.41%，整模正序 P99 也升高 45.73%。",
+  "coverage_reason": "已测五档。W4、W16 各两对小幅正向，W8 未复现，取消后续复验。",
+  "coverage_basis": "lock",
+  "cpu_widths": [
+    "W1",
+    "W2",
+    "W4",
+    "W8",
+    "W16"
   ]
 }

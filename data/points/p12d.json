@@ -1,6 +1,6 @@
 {
   "id": "p12d",
-  "group": "组合验证",
+  "group": "组合与消融",
   "title": "六项组合（去掉 p01v）",
   "mechanism": "合并 p02r、p03e、p05、p06、p10 和 p11。",
   "source": "Objects/、Python/bytecodes.c、Modules/_io/ · 见六个成员",
@@ -15,11 +15,11 @@
     "p12t",
     "p12r"
   ],
-  "decision": "保留观察",
-  "conclusion": "Facebook W1 +3.93%（7/8），W4 +1.54%（6/8）。未直接对比 p12r。",
+  "decision": "不采用",
+  "conclusion": "Facebook W1 +3.93%（7/8），W4 +1.54%（6/8）。",
   "notes": [],
   "family": "解释执行组合与消融",
-  "rank": 910,
+  "rank": 6110,
   "identity": {
     "patch": "p12d.patch",
     "sha256": "677974efde919634c82135a84576d4487a01d3b8227dbe5df31a3a92edf31ede",
@@ -223,5 +223,14 @@
     "p06",
     "p10",
     "p11"
+  ],
+  "area": "跨子系统组合",
+  "decision_scope": "保留作对照",
+  "reason": "两档有正向信号，但没有与 p12r 同组直比。保留作组合对照，不作为另一套默认版本。",
+  "coverage_reason": "这套不含 p01v 的六项组合只排 W1、W4 各八对。其他线程及模型的独立确认使用 p12r。",
+  "coverage_basis": "combo",
+  "cpu_widths": [
+    "W1",
+    "W4"
   ]
 }

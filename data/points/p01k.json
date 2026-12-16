@@ -1,6 +1,6 @@
 {
   "id": "p01k",
-  "group": "调用与栈帧",
+  "group": "调用协议",
   "title": "仅转发带关键字的实例调用",
   "mechanism": "只在关键字名元组非空时走普通 __call__ 直接转发。",
   "source": "Objects/call.c · _PyObject_MakeTpCall",
@@ -9,11 +9,11 @@
     "p01",
     "p01v"
   ],
-  "decision": "过程版本",
-  "conclusion": "仅 CPU 短测，带关键字调用耗时降 44.28%，单参数调用耗时增 8.14%。",
+  "decision": "不采用",
+  "conclusion": "CPU W1 带关键字调用耗时 −44.28%，单参数调用 +8.14%。",
   "notes": [],
   "family": "可调用实例的传参",
-  "rank": 211,
+  "rank": 2120,
   "identity": {
     "patch": "p01k.patch",
     "sha256": "ac38c9c86196f8d377593733151590361cbd443fd3fd145cab5be22293a232db",
@@ -21,5 +21,14 @@
   },
   "rows": [],
   "scope": "仅 CPU 短测",
-  "primary_table": "ref-p01-05"
+  "primary_table": "ref-p01-05",
+  "area": "解释执行与调用",
+  "decision_scope": "仅 CPU 短测",
+  "reason": "只改善部分调用形式，另一条常见路径变慢，缺少整模收益证据。",
+  "coverage_reason": "只做 CPU 传参拆分。W4 仅测包装调用，三模型排程选用 p01v，未记录 p01k 的整模结果。",
+  "coverage_basis": "vector",
+  "cpu_widths": [
+    "W1",
+    "W4"
+  ]
 }

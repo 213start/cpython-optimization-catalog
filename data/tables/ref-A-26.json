@@ -2,7 +2,7 @@
   "ids": [
     "A"
   ],
-  "title": "A · getattr 动态读取同一实例",
+  "title": "A · CPU 短测 · getattr 动态读取同一实例",
   "headers": [
     "场景",
     "并发",

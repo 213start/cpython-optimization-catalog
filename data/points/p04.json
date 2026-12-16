@@ -1,6 +1,6 @@
 {
   "id": "p04",
-  "group": "调用与栈帧",
+  "group": "栈帧管理",
   "title": "直接初始化位置参数并跳过空槽",
   "mechanism": "位置参数齐全，且无关键字、可变参数或仅限关键字参数时，直接填充帧槽，清理时跳过末尾空槽。",
   "source": "Python/ceval.c · _PyEvalFramePushAndInit，Python/frame.c · _PyFrame_ClearLocals",
@@ -8,11 +8,11 @@
   "links": [
     "p02r"
   ],
-  "decision": "不建议",
-  "conclusion": "Facebook W4 −0.58%（0/2）。RecSDK +1.14%（1/2），无一致收益。",
+  "decision": "不采用",
+  "conclusion": "Facebook W4 −0.58%（0/2），RecSDK +1.14%（1/2）。",
   "notes": [],
   "family": "函数栈帧",
-  "rank": 230,
+  "rank": 2310,
   "identity": {
     "patch": "p04.patch",
     "sha256": "413ab462ad0c9d5e47e97cb82dd1dbcfc41f24fe5ac9d20ffda88b20e6fec04a",
@@ -85,5 +85,14 @@
         }
       ]
     }
+  ],
+  "area": "解释执行与调用",
+  "decision_scope": "",
+  "reason": "空槽多时清理变快，局部变量填满时 CPU 耗时增加 0.77%。两种整模入口都没有一致增益。",
+  "coverage_reason": "只对 Facebook 和串行 RecSDK 各做两对。W4 短测用包装调用，直接帧用例仅 W1。未记录扩档取舍。",
+  "coverage_basis": "cpucard",
+  "cpu_widths": [
+    "W1",
+    "W4"
   ]
 }

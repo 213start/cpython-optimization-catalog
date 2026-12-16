@@ -20,6 +20,10 @@ def check(page, width, height):
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
     ids = page.locator('.item .ident').all_text_contents()
     assert len(ids) == len(set(ids)) > 0
+    assert page.locator('.why').count()==page.locator('.why-coverage').count()==len(ids)
+    assert page.locator('.individual').count()==len(ids)
+    assert page.locator('tr.item .badge').count()==len(ids)
+    assert page.locator('.group-heading').count()==int(page.locator('.stats dd').first.text_content())
     assert len(ids) == int(page.locator('.stats dd').nth(1).text_content())
     assert page.locator('.pairs').count() == int(page.locator('.stats dd').nth(2).text_content())
     assert page.locator('.pairs tbody tr').count() == int(page.locator('.stats dd').nth(3).text_content())
@@ -57,20 +61,32 @@ def check(page, width, height):
     assert page.locator('#empty').is_visible()
     page.locator('#clear').click()
     if width > 1000:
-        page.get_by_role('button', name='返回与唤醒', exact=False).click()
+        page.locator('button[data-group="多线程与同步"]').click()
+        assert page.locator('.group-heading:visible').count()==1
+        assert page.locator('.subgroups:visible').count()==1
+        page.locator('button[data-group="多线程与同步 / 停放与唤醒"]').click()
     else:
-        page.locator('#direction').select_option('返回与唤醒')
+        page.locator('#direction').select_option('多线程与同步 / 停放与唤醒')
     assert 'S20' in page.locator('.item:visible .ident').all_text_contents()
     page.locator('#reset').click()
     page.locator('#model').select_option('Facebook')
     page.locator('#width').select_option('W8')
-    page.locator('#status').select_option('限定使用')
+    page.locator('#status').select_option('采用')
     assert 'p12r' in page.locator('.item:visible .ident').all_text_contents()
+    page.locator('#reset').click()
+    page.locator('#model').select_option('CPU 短测')
+    page.locator('#width').select_option('W1')
+    assert 'p09s' in page.locator('.item:visible .ident').all_text_contents()
+    page.locator('#reset').click()
+    page.locator('#query').fill('p07')
+    assert 'W1' in page.locator('#point-p07 .ranges').inner_text()
+    assert 'HSTU' in page.locator('#point-p07 .ranges').inner_text()
     page.locator('#reset').click()
     with page.expect_download() as download:
         page.locator('#export').click()
     exported=list(csv.reader(io.StringIO(download.value.path().read_bytes().decode('utf-8-sig'))))
-    assert [row[1] for row in exported[1:]]==ids
+    assert [row[2] for row in exported[1:]]==ids
+    assert all(row[6] in ('采用','不采用') and all(row[i] for i in (0,1,8,9,10,11,12)) for row in exported[1:])
     for fragment in ('detail-p12r','detail-S15','detail-p02b','controls','method'):
         page.goto(URL+'#'+fragment)
         assert page.locator('#'+fragment).is_visible()

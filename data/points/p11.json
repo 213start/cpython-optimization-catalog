@@ -1,6 +1,6 @@
 {
   "id": "p11",
-  "group": "I/O",
+  "group": "文件与管道",
   "title": "无缓冲 FileIO 按字节读行",
   "mechanism": "原生 FileIO 逐字节读行时减少临时 bytes 和方法调用，保留换行边界及覆盖 read 的回退。",
   "source": "Modules/_io/iobase.c · _io__IOBase_readline_impl，Modules/_io/fileio.c · _PyFileIO_ReadByte",
@@ -10,11 +10,11 @@
     "p12t",
     "p12r"
   ],
-  "decision": "限定使用",
-  "conclusion": "Facebook W1 复测 +3.84%（6/6），W4 +0.23%（3/6）。限同类无缓冲管道。",
+  "decision": "采用",
+  "conclusion": "Facebook W1 复测 +3.84%（6/6），W4 +0.23%（3/6）。",
   "notes": [],
   "family": "无缓冲控制管道",
-  "rank": 810,
+  "rank": 5110,
   "identity": {
     "patch": "p11.patch",
     "sha256": "27704d9752e304557de807a583e43965464debf78e35717a4c2cd4107d85d435",
@@ -241,5 +241,13 @@
         }
       ]
     }
+  ],
+  "area": "标准库与 I/O",
+  "decision_scope": "仅 Facebook W1 无缓冲管道",
+  "reason": "W1 的六对复测全部提速，W4 只有一半提速。其他输入方式不能沿用该结论。",
+  "coverage_reason": "只有 Facebook 使用该派发管道，W1、W4 各初筛两对再复测六对。读 50 行的 CPU 用例只配置 W1。",
+  "coverage_basis": "io",
+  "cpu_widths": [
+    "W1"
   ]
 }

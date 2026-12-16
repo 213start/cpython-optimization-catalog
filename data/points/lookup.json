@@ -1,6 +1,6 @@
 {
   "id": "lookup",
-  "group": "属性访问",
+  "group": "属性查找",
   "title": "字段缺失时按需查钩子",
   "mechanism": "沿用 field，实例字段缺失时用栈引用取 __getattr__，版本一致才调用。",
   "source": "Objects/typeobject.c · _Py_slot_tp_getattr_hook / _PyType_LookupStackRefAndVersion",
@@ -10,11 +10,11 @@
     "guard",
     "A"
   ],
-  "decision": "过程版本",
-  "conclusion": "Facebook W4 +1.03%（1/2）。等待后复用借用类型存在风险。",
+  "decision": "不采用",
+  "conclusion": "Facebook W4 +1.03%（1/2），P99 +5.25%。",
   "notes": [],
-  "family": "属性钩子与字段读取",
-  "rank": 112,
+  "family": "钩子调用与实例字段查找",
+  "rank": 3130,
   "identity": {
     "patch": "lookup.patch",
     "sha256": "4d14dfa5c289d18437d9f6620ec875f1e8a1db3cbbb998988ce4e00892db9cfc"
@@ -56,5 +56,17 @@
         }
       ]
     }
+  ],
+  "area": "对象模型与容器",
+  "aliases": [
+    "属性访问"
+  ],
+  "decision_scope": "已由后续版本替代",
+  "reason": "等待后继续使用旧类型的借用指针，存在并发换类风险。吞吐也未稳定改善。",
+  "coverage_reason": "只完成 W4 两对。发现类型生命周期风险后，未启动的 W2、W8 排程改用 guard。",
+  "coverage_basis": "attr",
+  "cpu_widths": [
+    "W1",
+    "W8"
   ]
 }

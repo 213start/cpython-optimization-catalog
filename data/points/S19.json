@@ -1,6 +1,6 @@
 {
   "id": "S19",
-  "group": "返回与唤醒",
+  "group": "返回时序",
   "title": "下一名线程到达即结束等待",
   "mechanism": "同址连续返回仍在第 16 次登记、第 64 次检查，看到后一名同伴到达即可继续。",
   "source": "Python/ceval_gil.c · PyEval_RestoreThread",
@@ -8,11 +8,11 @@
   "links": [
     "S18"
   ],
-  "decision": "不建议",
-  "conclusion": "Facebook W8 −2.68%，0/2 提速，P99 增加 2.89%。",
+  "decision": "不采用",
+  "conclusion": "W8 −2.68%（0/2），P99 +2.89%。",
   "notes": [],
   "family": "返回时的短等待",
-  "rank": 713,
+  "rank": 1440,
   "identity": {
     "patch": "staggernext.patch",
     "sha256": "7d94351d3a444707b9c5240883ee0e3ec60bb0c37720c17095665bd528a10ef1"
@@ -52,5 +52,11 @@
         }
       ]
     }
-  ]
+  ],
+  "area": "多线程与同步",
+  "decision_scope": "",
+  "reason": "减少需要等候的同伴后，吞吐和尾时延都变差。",
+  "coverage_reason": "只测 W8，正反序吞吐各降 1.79%、3.57%，未继续扩档。",
+  "coverage_basis": "return",
+  "cpu_widths": []
 }

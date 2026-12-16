@@ -1,6 +1,6 @@
 {
   "id": "S14",
-  "group": "原生调用调度",
+  "group": "原生调用错峰",
   "title": "按主动切出频率启停错峰",
   "mechanism": "每 256 次符合条件的入口采样一次线程资源用量，按主动切出与 CPU 时间之比启停 S13。",
   "source": "Python/ceval_gil.c · PyEval_SaveThread / PyEval_RestoreThread",
@@ -8,13 +8,13 @@
   "links": [
     "S13"
   ],
-  "decision": "不建议",
-  "conclusion": "Facebook W8 −1.48%，正序 −6.43%，反序 +3.47%。",
+  "decision": "不采用",
+  "conclusion": "W8 −1.48%。正序 −6.43%，反序 +3.47%。",
   "notes": [
     "两组原版吞吐相差约 6.65%。主动切出也可能来自管道或 I/O，无法识别具体竞争对象。"
   ],
   "family": "原生调用入口错峰",
-  "rank": 613,
+  "rank": 1340,
   "identity": {
     "patch": "staggerauto.patch",
     "sha256": "5c3380698020b3a40c20e62579f6da8f82b6034e70654fffe5970d040460092d"
@@ -54,5 +54,14 @@
         }
       ]
     }
-  ]
+  ],
+  "area": "多线程与同步",
+  "aliases": [
+    "原生调用调度"
+  ],
+  "decision_scope": "",
+  "reason": "按切出频率启停未能稳定保住 S13 的 W8 收益，两对 CPU 用时都增加。",
+  "coverage_reason": "先验 W8 吞吐，正反序未同时提速。尚未测试它能否保护 W1、W2。",
+  "coverage_basis": "start",
+  "cpu_widths": []
 }

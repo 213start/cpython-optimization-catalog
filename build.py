@@ -13,8 +13,8 @@ from statistics import median
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / 'data'
 ID = re.compile(r'[a-zA-Z0-9][a-zA-Z0-9._-]*')
-STATES = ('限定使用', '保留观察', '仅组合', '不建议', '过程版本', '已撤回')
-state_class = dict(zip(STATES, ('keep', 'watch', 'bundle', 'reject', 'draft', 'retired')))
+STATES = ('采用', '不采用', '已撤回')
+state_class = dict(zip(STATES, ('keep', 'reject', 'retired')))
 
 
 def read(path):
@@ -90,7 +90,7 @@ def stats(row):
                 ba=mid(change(q) for q in rr if q['order'] == 'BA'))
 
 
-def validate(points, archive, tables, context):
+def validate(points, archive, tables, context, basis):
     seen, hashes, mechanisms, pair_ids, groups = set(), set(), set(), set(), set()
     all_ids = {p['id'] for p in points + archive}
     for p in points + archive:
@@ -106,6 +106,11 @@ def validate(points, archive, tables, context):
             require(p['decision'] == '已撤回' and not p.get('rows'), f'{k} 撤回记录不能参与统计')
             continue
         require(p['decision'] != '已撤回' and p.get('family'), f'{k} 请移至撤回区或补齐机制组')
+        for field in ('area','reason','coverage_reason'):
+            require(p.get(field, '').strip(), f'{k} 缺少 {field}')
+        require(p.get('coverage_basis') in basis, f'{k} 缺少覆盖范围的证据索引')
+        require('decision_scope' in p and (p['decision']!='采用' or p['decision_scope'].strip()), f'{k} 缺少采用范围')
+        require(isinstance(p.get('cpu_widths'),list), f'{k} 请区分 CPU 短测和整模并发数')
         fp = re.sub(r'\s+', '', p['source'] + p['mechanism']).casefold()
         require(fp not in mechanisms, f'{k} 源码位置和机制重复')
         mechanisms.add(fp)
@@ -158,38 +163,80 @@ def options(values, first):
         f'<option value="{esc(v)}">{esc(v)}</option>' for v in values)
 
 
-def menu(groups):
-    return ''.join(f'<button data-group="{esc(g)}" aria-pressed="false"><span>{esc(g)}</span>'
-                   f'<small>{len(versions)}</small></button>' for g, versions in groups.items())
+def ordered_scenes(p):
+    scenes = defaultdict(set)
+    for r in p['rows']:
+        scenes[r['model']].add(r['w'])
+    for model, width in p.get('aux_scenes', []):
+        scenes[model].add(width)
+    return {name:sorted(widths, key=lambda w: int(w[1:]) if re.fullmatch('W[0-9]+',w) else 999)
+            for name,widths in scenes.items()}
 
 
-def index_table(groups):
+def coverage(p):
+    scopes = [model+' '+'/'.join(widths) for model,widths in ordered_scenes(p).items()]
+    if p.get('aux_scenes'):
+        scopes = [p['scope']+' · '+item for item in scopes]
+    if not scopes:
+        scopes = ['无独立整模数据']
+    if p['cpu_widths']:
+        scopes.append('CPU 短测 '+'/'.join(p['cpu_widths']))
+    return scopes
+
+
+def classification(groups):
+    menu = []
+    options = ['<option value="">全部大类</option>']
+    for area, points in groups.items():
+        children = defaultdict(int)
+        for p in points:
+            children[p['group']] += 1
+        a = esc(area)
+        menu.append(f'<div class="branch"><button data-group="{a}" aria-pressed="false">'
+                    f'<span>{a}</span><small>{len(points)}</small></button><div class="subgroups" hidden>')
+        options.append(f'<optgroup label="{a}"><option value="{a}">{a}</option>')
+        for sub, n in children.items():
+            child = a+' / '+esc(sub)
+            menu.append(f'<button data-group="{child}" aria-pressed="false"><span>{esc(sub)}</span><small>{n}</small></button>')
+            options.append(f'<option value="{child}">　{esc(sub)}</option>')
+        menu.append('</div></div>')
+        options.append('</optgroup>')
+    return ''.join(menu), ''.join(options)
+
+
+def adoption(p):
+    note = esc(p.get('decision_scope', ''))
+    return badge(p)+(f'<span class="restriction">{note}</span>' if note else '')
+
+
+def index_table(groups, descriptions):
     result = []
-    for number, (group, entries) in enumerate(groups.items(), 1):
-        result.append(f'<tbody data-section="{esc(group)}"><tr class="group-heading"><th colspan="4">'
-                      f'<span>{number:02}</span>{esc(group)}<small>{len(entries)} 项</small></th></tr>')
+    for number, (area, entries) in enumerate(groups.items(), 1):
+        result.append(f'<tbody data-section="{esc(area)}"><tr class="group-heading"><th colspan="4">'
+                      f'<span>{number:02}</span>{esc(area)}<small>{len(entries)} 项</small>'
+                      f'<em>{esc(descriptions.get(area, ""))}</em></th></tr>')
+        previous = None
         for p in entries:
             k = p['id']
-            terms = [k, p['group'], p['family'], p['title'], p['mechanism'], p['source'],
-                     p['related'], p['conclusion'], *p.get('aliases', []),
-                     *p.get('links', []), *p.get('notes', []), *p['identity'].values()]
-            scenes = {(r['model'], r['w']) for r in p['rows']}
-            terms.extend(' '.join(str(r[q]) for q in ('model', 'scene', 'w', 'stage', 'control')) +
-                         ' 卡' + str(r['card']) for r in p['rows'])
-            if p.get('scope'):
-                terms.append(p['scope'])
-                if p['scope'] == '仅三方对照':
-                    scenes.update({('Facebook','W1'), ('Facebook','W4')})
-            detail = f'detail-{k}'
+            if previous != p['group']:
+                previous = p['group']
+                result.append(f'<tr class="minor" data-sub="{esc(previous)}"><th colspan="4">{esc(previous)}</th></tr>')
+            terms = [k, area, p['group'],p['family'],p['title'],p['mechanism'],p['source'],
+                     p['related'],p['conclusion'],p['decision_scope'],p['reason'],p['coverage_reason'],
+                     *coverage(p),*p.get('aliases',[]),*p.get('links',[]),*p.get('notes',[]),*p['identity'].values()]
+            scenes = [(model,w) for model,widths in ordered_scenes(p).items() for w in widths]
+            scenes.extend(('CPU 短测',w) for w in p['cpu_widths'])
+            terms.extend(' '.join(str(r[q]) for q in ('model','scene','w','stage','control')) +
+                         ' 卡'+str(r['card']) for r in p['rows'])
             label = '明细' if p['rows'] else ('消融' if p.get('members') else '短测')
-            extra = f'<small class="scope">{esc(p["scope"])}</small>' if p.get('scope') else ''
-            result.append(f'''<tr id="point-{k}" class="item" data-status="{p["decision"]}"
-data-search="{esc(" ".join(terms))}" data-scenes="{esc(json.dumps(sorted(scenes),ensure_ascii=False))}">
-<td><code class="ident">{k}</code></td>
-<td><strong>{esc(p["title"])}</strong>{extra}<p>{esc(p["mechanism"])}</p>
-<span class="origin">{esc(p["source"])}</span></td>
-<td>{badge(p)}<p>{esc(p["conclusion"])}</p></td>
-<td><a class="jump" href="#{detail}" aria-label="{k} {esc(p['title'])} 详细数据">{label} <svg><use href="#arrow"/></svg></a></td></tr>''')
+            ranges = ''.join(f'<span>{esc(v)}</span>' for v in coverage(p))
+            result.append(f'''<tr id="point-{k}" class="item" data-status="{p["decision"]}" data-sub="{esc(previous)}"
+data-search="{esc(" ".join(terms))}" data-scenes="{esc(json.dumps(scenes,ensure_ascii=False))}">
+<td><code class="ident">{k}</code><strong>{esc(p['title'])}</strong><p>{esc(p['mechanism'])}</p>
+<span class="origin">{esc(p['source'])}</span></td>
+<td><div>{adoption(p)}</div><p class="effect">{esc(p['conclusion'])}</p><p class="why">{esc(p['reason'])}</p></td>
+<td><div class="ranges">{ranges}</div><p class="why-coverage">{esc(p['coverage_reason'])}</p></td>
+<td><a class="jump" href="#detail-{k}" aria-label="{k} {esc(p['title'])} 详细数据">{label} <svg><use href="#arrow"/></svg></a></td></tr>''')
         result.append('</tbody>')
     return ''.join(result)
 
@@ -243,16 +290,16 @@ def related(p):
     return (f'<span class="relations">{links}</span>' if links else '') + esc(p['related'])
 
 
-def details_table(points, tables):
+def details_table(points, tables, basis):
     families = defaultdict(list)
     by_id = defaultdict(list)
     for p in points:
-        families[p['group'],p['family']].append(p)
+        families[p['area'],p['group'],p['family']].append(p)
     for q in tables:
         for k in q['ids']:
             by_id[k].append(q)
     html_out = []
-    for j, ((g,family), entries) in enumerate(families.items(),1):
+    for j, ((_,_,family), entries) in enumerate(families.items(),1):
         tabs = ''.join(link('detail-'+p['id'], p['id'], 'pill') for p in entries)
         html_out.append(f'<section class="family"><header><h3><span>{j:02}</span>{esc(family)}</h3>'
                         f'<div>{tabs}</div></header><div class="scr wide"><table class="metrics" aria-label="{esc(family)}">')
@@ -263,15 +310,17 @@ def details_table(points, tables):
             more = ' '.join(reference(q) for q in by_id[k])
             sha = ' · '.join(esc(v) for v in (info.get('patch'),info.get('sha256'),info.get('commit')) if v)
             html_out.append(f'''<tbody id="detail-{k}" class="record"><tr class="title"><td colspan="6">
-<div class="point-title"><code>{k}</code><strong>{esc(p['title'])}</strong>{badge(p)}<a href="#point-{k}" class="back">↑ 返回目录</a></div>
+<div class="point-title"><code>{k}</code><strong>{esc(p['title'])}</strong>{adoption(p)}<a href="#point-{k}" class="back">↑ 返回目录</a></div>
+<div class="individual"><div><b>采用依据</b><p>{esc(p["conclusion"])}</p><p>{esc(p["reason"])}</p></div>
+<div><b>测试范围</b><p>{" · ".join(esc(v) for v in coverage(p))}</p><p>{esc(p["coverage_reason"])}</p></div></div>
 <p class="relation">{related(p)}</p>
-<details class="identity"><summary>源码位置和版本</summary><p>{esc(p['source'])}</p><p>{esc(p['mechanism'])}</p><p class="source">{sha}</p></details></td></tr>''')
+<details class="identity"><summary>源码位置、版本与测试范围依据</summary><p>{esc(basis[p['coverage_basis']])}</p><p>{esc(p['source'])}</p><p>{esc(p['mechanism'])}</p><p class="source">{sha}</p></details></td></tr>''')
             if p['rows']:
                 html_out.append('<tr class="column">'+''.join(f'<th scope="col">{h}</th>' for h in
                     ['模型与并发','阶段与对照','吞吐 · 对照 → 候选','配对增幅','范围及换序中位数','时延 · ms'])+'</tr>')
                 html_out.extend(comparison(r,k,i) for i,r in enumerate(p['rows'],1))
             else:
-                html_out.append(f'<tr><td colspan="6"><b>{esc(p["scope"])}</b>　{esc(p["conclusion"])}</td></tr>')
+                html_out.append(f'<tr><td colspan="6"><b>{esc(p["scope"])}</b>　下表独立统计，不计入主表配对。</td></tr>')
                 focus = next((q for q in by_id[k] if q['key']==p.get('primary_table')), by_id[k][0])
                 selected = [r for r in focus['rows'] if k in r[:1] or any(k in str(v).split() for v in r)]
                 html_out.append(f'<tr><td colspan="6">{grid(focus, selected or focus["rows"])}</td></tr>')
@@ -295,7 +344,7 @@ def aux(q, target):
 def retired(p, tables):
     target = f'detail-{p["id"]}'
     return (f'<section id="{target}" class="archive"><h3>{badge(p)} {esc(p["id"])} · {esc(p["title"])}</h3>'
-            f'<p>{esc(p["mechanism"])} {esc(p["conclusion"])}</p><p>{related(p)}</p>'
+            f'<p>{esc(p["mechanism"])} {esc(p["conclusion"])}</p><p>{related(p)}</p><p>{esc(p["coverage_reason"])}</p>'
             + ''.join(f'<p>{esc(text)}</p>' for text in p['notes'])
             + ''.join(aux(q,'tab-'+q['key']) for q in tables if p['id'] in q['ids'])+'</section>')
 
@@ -309,30 +358,39 @@ def render():
         require(file.stem == p['id'], f'文件名与编号不符 {file}')
         points.append(p)
     points.sort(key=lambda p:(p['rank'],p['id']))
+    # New versions can be appended with a later rank, while staying with their peers.
+    suborder = {}
+    for p in points:
+        key = p['area'],p['group']
+        suborder.setdefault(key, len(suborder))
+    points.sort(key=lambda p:suborder[p['area'],p['group']])
     tables = [load(x) for x in sorted((DATA/'tables').glob('*.json'))]
     context = load(DATA/'context.json')
-    validate(points, archive, tables, context)
+    validate(points, archive, tables, context, meta['basis'])
     archive_ids = {p['id'] for p in archive}
     active_tables = [q for q in tables if not archive_ids.intersection(q['ids'])]
     groups = defaultdict(list)
     for p in points:
-        groups[p['group']].append(p)
+        groups[p['area']].append(p)
+    menu, directions = classification(groups)
+    approved = sum(p['decision']=='采用' for p in points)
     rows = [r for p in points for r in p['rows']]
     count = sum(len(r['pairs']) for r in rows)
     csv_file = io.StringIO(newline='')
     writer = csv.writer(csv_file, lineterminator='\n')
-    writer.writerow(['方向','编号','优化点','机制','源码位置','结论标签','优化幅度与结论','关联方案','数据范围','补丁 SHA-256'])
+    writer.writerow(['大类','子方向','编号','优化点','机制','源码位置','采用建议','适用限制','实测幅度','采用或不采用的原因','实测工况','为什么只测这些工况','范围依据','关联方案','补丁 SHA-256'])
     for p in points:
-        writer.writerow([p['group'],p['id'],p['title'],p['mechanism'],p['source'],p['decision'],
-                         p['conclusion'],p['related'],p.get('scope','整模配对'),p['identity'].get('sha256','')])
+        writer.writerow([p['area'],p['group'],p['id'],p['title'],p['mechanism'],p['source'],
+                         p['decision'],p['decision_scope'],p['conclusion'],p['reason'],' · '.join(coverage(p)),
+                         p['coverage_reason'],meta['basis'][p['coverage_basis']],p['related'],p['identity'].get('sha256','')])
     values = dict(title='CPython 优化实验台账',version=esc(meta['version']),updated=esc(meta['updated']),
                   base=esc(meta['baseline'][:10]), directions=len(groups), count=len(points),
-                  comparisons=count, rowcount=len(rows), menu=menu(groups),
-                  models=options(sorted({r['model'] for r in rows}), '全部模型'),
+                  comparisons=count, rowcount=len(rows), menu=menu, approved=approved, rejected=len(points)-approved,
+                  models=options(sorted({r['model'] for r in rows})+['CPU 短测'], '全部测试'),
                   states=options([d for d in STATES if any(p['decision']==d for p in points)],'全部结论'),
                   widths=options(sorted({r['w'] for r in rows},key=lambda w:int(w[1:]) if re.fullmatch('W[0-9]+',w) else 999),'全部并发'),
-                  groups=options(groups,'全部方向'), index=index_table(groups),
-                  metrics=details_table(points,tables),
+                  groups=directions, index=index_table(groups,meta['areas']),
+                  metrics=details_table(points,tables,meta['basis']),
                   appendix=''.join(aux(q,'tab-'+q['key']) for q in active_tables),
                   navtables=''.join(link('tab-'+q['key'],q['title']) for q in active_tables),
                   context=''.join(aux(q,f'control-{i}') for i,q in enumerate(context)),

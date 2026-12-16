@@ -1,6 +1,6 @@
 {
   "id": "p12r",
-  "group": "组合验证",
+  "group": "组合与消融",
   "title": "七项修正组合",
   "mechanism": "合并 p01v、p02r、p03e、p05、p06、p10 和 p11。",
   "source": "Objects/、Python/bytecodes.c、Modules/_io/ · 见七个成员",
@@ -16,13 +16,13 @@
     "p12t",
     "p12d"
   ],
-  "decision": "限定使用",
-  "conclusion": "Facebook 关 GIL，W1 +4.43%、W4 +3.37%。W8 +0.93%，但 P95 升 7.78%。",
+  "decision": "采用",
+  "conclusion": "Facebook 关 GIL，W1 +4.43%（8/8），W4 +3.37%（11/12）。",
   "notes": [
     "W8 的六对 P95、P99 均上升。RecSDK 串行和 HSTU 未见稳定收益。三方拆分及双基线复核单独列出，不并入正式配对。"
   ],
   "family": "解释执行组合与消融",
-  "rank": 912,
+  "rank": 6130,
   "identity": {
     "patch": "p12r.patch",
     "sha256": "c861ddfcd3eee3863a056945269f886661fbc8b763275d748d3707c9413ba788",
@@ -544,5 +544,14 @@
     "p06",
     "p10",
     "p11"
+  ],
+  "area": "跨子系统组合",
+  "decision_scope": "仅 Facebook 关 GIL W1、W4",
+  "reason": "这两档的吞吐与 P95 同时改善。W8 只快 0.93% 且六对 P95 均升。其他模型未确认收益。",
+  "coverage_reason": "先独立确认 W1、W4，再补原版吞吐较高的 W8。开 GIL 只做 W1、W4 敏感性检查。RecSDK 沿用串行入口。",
+  "coverage_basis": "combo",
+  "cpu_widths": [
+    "W1",
+    "W4"
   ]
 }

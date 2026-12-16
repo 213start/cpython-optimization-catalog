@@ -1,6 +1,6 @@
 {
   "id": "S23",
-  "group": "返回与唤醒",
+  "group": "停放与唤醒",
   "title": "按近期超时比例减少停放",
   "mechanism": "按缺席人数分别记录最近 8 次停放结果，超时超过一半时每 8 次机会只尝试 1 次。",
   "source": "Python/ceval_gil.c · PyEval_RestoreThread",
@@ -10,13 +10,13 @@
     "S22",
     "S17"
   ],
-  "decision": "不建议",
-  "conclusion": "Facebook W8 −0.61%，0/2 提速，P99 降 0.43%。",
+  "decision": "不采用",
+  "conclusion": "W8 −0.61%（0/2），P99 −0.43%。",
   "notes": [
     "两次候选均出现超过 60 ms 的回执空档。尚未确定具体成因，完整时段均计入结果。"
   ],
   "family": "条件停放与唤醒",
-  "rank": 723,
+  "rank": 1540,
   "identity": {
     "patch": "staggeroutcome.patch",
     "sha256": "322920bd9b91cadbabd8352e7ded2ef3fc0eb076501a7c35f34a09f72365176d"
@@ -56,5 +56,11 @@
         }
       ]
     }
-  ]
+  ],
+  "area": "多线程与同步",
+  "decision_scope": "",
+  "reason": "超时反馈几乎没有改善 P99，吞吐两对均降，且两次候选都出现超过 60 ms 的回执空档。",
+  "coverage_reason": "W8 正反序均回退，止于吞吐初筛，未增加线程档位。",
+  "coverage_basis": "wake",
+  "cpu_widths": []
 }

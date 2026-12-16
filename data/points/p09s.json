@@ -1,6 +1,6 @@
 {
   "id": "p09s",
-  "group": "容器与对象",
+  "group": "切片指令",
   "title": "仅转移两参数切片的输入引用",
   "mechanism": "只对两参数切片转移起止值引用，三参数切片和元组构造保持原逻辑。",
   "source": "Python/bytecodes.c · BUILD_SLICE",
@@ -8,11 +8,11 @@
   "links": [
     "p09"
   ],
-  "decision": "不建议",
-  "conclusion": "仅 CPU 短测，二维与四维下标耗时分别增加 0.14%、4.20%。",
+  "decision": "不采用",
+  "conclusion": "CPU W1 二维下标耗时 +0.14%，四维 +4.20%。",
   "notes": [],
   "family": "切片与下标元组",
-  "rank": 341,
+  "rank": 2520,
   "identity": {
     "patch": "p09s.patch",
     "sha256": "dcf2a2fdbdded263571199829f169cb10ed98c5b1badeab739dbc0d0ba623f6c",
@@ -20,5 +20,13 @@
   },
   "rows": [],
   "scope": "仅 CPU 短测",
-  "primary_table": "ref-p05-08"
+  "primary_table": "ref-p05-08",
+  "area": "解释执行与调用",
+  "decision_scope": "",
+  "reason": "去掉元组 GC 改动后两种下标仍变慢，没有独立整模收益证据。",
+  "coverage_reason": "只为拆分 p09 的切片改动，沿用二维、四维 W1 短测。没有整模排程，未记录进一步取舍。",
+  "coverage_basis": "vector",
+  "cpu_widths": [
+    "W1"
+  ]
 }

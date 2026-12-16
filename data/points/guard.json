@@ -1,6 +1,6 @@
 {
   "id": "guard",
-  "group": "属性访问",
+  "group": "属性查找",
   "title": "按需查钩子并刷新类型",
   "mechanism": "字段命中跳过取钩子，缺失时重取当前类型并核查版本，慢路径刷新类型。",
   "source": "Objects/typeobject.c · _Py_slot_tp_getattr_hook / cached_type_value_is",
@@ -11,14 +11,14 @@
     "field",
     "lookup"
   ],
-  "decision": "保留观察",
-  "conclusion": "Facebook W4 对原版 +2.95%（6/6），对旧 A 仅 +0.12%（2/4）。",
+  "decision": "不采用",
+  "conclusion": "Facebook W4 对原版 +2.95%（6/6），对 A +0.12%（2/4）。",
   "notes": [
     "先导用旧构建路径，单列。正式比较在同一路径重编原版与候选。W4 初筛 +3.00%（2/2），独立复验 +2.05%（4/4）。",
     "普通类的单线程 operator.attrgetter 耗时较原版增加 5.53%（8/8 均变慢），直接字段表达式未复现同等回退。"
   ],
-  "family": "属性钩子与字段读取",
-  "rank": 113,
+  "family": "钩子调用与实例字段查找",
+  "rank": 3140,
   "identity": {
     "patch": "guard.patch",
     "sha256": "6cf5be1adc5c49a6fd32207d1be1b2a09d89e8d38d31058bc2a79a6a172f99f6"
@@ -320,6 +320,16 @@
   ],
   "aliases": [
     "guard_vs_A",
-    "guard_pilot"
+    "guard_pilot",
+    "属性访问"
+  ],
+  "area": "对象模型与容器",
+  "decision_scope": "不替换旧 A",
+  "reason": "不替换旧 A。直接比较没有稳定增量，普通类单线程 attrgetter 短测还慢了 5.53%。",
+  "coverage_reason": "W4 初筛两对同向才追加复验和旧 A 对照。整模未测 W1。HSTU 并发入口固定开 GIL，未纳入。",
+  "coverage_basis": "attr",
+  "cpu_widths": [
+    "W1",
+    "W8"
   ]
 }

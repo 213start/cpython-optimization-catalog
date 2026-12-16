@@ -1,6 +1,6 @@
 {
   "id": "p07",
-  "group": "线程与锁",
+  "group": "线程附着与脱离",
   "title": "精简附着、脱离和 QSBR 更新",
   "mechanism": "在无 GIL 路径提前检查锁条件并内联 QSBR 状态更新，保留线程暂停和退出处理。",
   "source": "Python/pystate.c · _PyThreadState_Attach / detach_thread，Include/internal/pycore_qsbr.h · _Py_qsbr_attach / _Py_qsbr_detach",
@@ -8,11 +8,11 @@
   "links": [
     "S15"
   ],
-  "decision": "不建议",
+  "decision": "不采用",
   "conclusion": "Facebook W4 +0.60%（1/2），HSTU −3.76%（0/2）。",
   "notes": [],
   "family": "线程状态切换",
-  "rank": 520,
+  "rank": 1210,
   "identity": {
     "patch": "p07.patch",
     "sha256": "831b3e7308acf6b5508a3684c4c392863dc712a16eb2d4f73c6a29fa24c158e3",
@@ -82,5 +82,17 @@
         }
       ]
     }
+  ],
+  "area": "多线程与同步",
+  "aliases": [
+    "QSBR",
+    "多线程"
+  ],
+  "decision_scope": "",
+  "reason": "精简线程切换未稳定提速，HSTU 两对分别回退 3.09% 和 4.43%。",
+  "coverage_reason": "选取附着频繁的两条入口做初筛。计时和写空设备的短测脚本仅设 W1，未记录其他整模档位的取舍。",
+  "coverage_basis": "cpucard",
+  "cpu_widths": [
+    "W1"
   ]
 }

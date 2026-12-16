@@ -1,6 +1,6 @@
 {
   "id": "p03e",
-  "group": "容器与对象",
+  "group": "关键字参数",
   "title": "跳过精确空关键字字典合并",
   "mechanism": "仅源对象为精确空 dict 时跳过合并，保留自定义映射的迭代语义。",
   "source": "Python/bytecodes.c · DICT_MERGE",
@@ -11,11 +11,11 @@
     "p12t",
     "p12r"
   ],
-  "decision": "仅组合",
-  "conclusion": "Facebook W4 +0.13%（2/4），正反序方向相反。",
+  "decision": "不采用",
+  "conclusion": "Facebook W4 +0.13%（2/4）。",
   "notes": [],
   "family": "关键字字典合并",
-  "rank": 311,
+  "rank": 2220,
   "identity": {
     "patch": "p03e.patch",
     "sha256": "551fa800d82669e7058e7163661e7b78be31b05b3f3ba1afecb686306a90cce2",
@@ -72,5 +72,14 @@
         }
       ]
     }
+  ],
+  "area": "解释执行与调用",
+  "decision_scope": "单项不启用，仅随组合评估",
+  "reason": "只保留空字典处理后正反序结果相反，不能把 p03 初筛的增益归给这段代码。",
+  "coverage_reason": "为隔离空字典处理，沿用 p03 的 Facebook W4 场景单测四对。W1 仅是 CPU 短测。",
+  "coverage_basis": "repeat",
+  "cpu_widths": [
+    "W1",
+    "W4"
   ]
 }

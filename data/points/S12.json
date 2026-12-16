@@ -1,6 +1,6 @@
 {
   "id": "S12",
-  "group": "原生调用调度",
+  "group": "原生调用错峰",
   "title": "错峰记录冲突后续查",
   "mechanism": "保留 S11 的定时错峰，记录槽冲突后最多查 4 个相邻槽，均不可用则跳过。",
   "source": "Python/ceval_gil.c · PyEval_SaveThread",
@@ -9,13 +9,13 @@
     "S11",
     "S13"
   ],
-  "decision": "不建议",
-  "conclusion": "Facebook W8 +0.49%，2/2 提速，反序中间 80% 时段 −0.11%。",
+  "decision": "不采用",
+  "conclusion": "W8 +0.49%（2/2），每批 CPU +1.50%。",
   "notes": [
     "吞吐全程和中段的方向不同，每批 CPU 增加 1.50%。"
   ],
   "family": "原生调用入口错峰",
-  "rank": 611,
+  "rank": 1320,
   "identity": {
     "patch": "stagger4.patch",
     "sha256": "f07ae30a9bf1a782ef1ba1d0f6216f9d81f2852a25bbe102b88f5b3621e22bcf"
@@ -55,5 +55,14 @@
         }
       ]
     }
-  ]
+  ],
+  "area": "多线程与同步",
+  "aliases": [
+    "原生调用调度"
+  ],
+  "decision_scope": "",
+  "reason": "解决槽冲突后，反序中间 80% 时段吞吐仍下降 0.11%，全程小幅提升不足以支持采用。",
+  "coverage_reason": "W8 未确认持续收益，止于两对初筛。同批只选 S13 做独立复验。",
+  "coverage_basis": "start",
+  "cpu_widths": []
 }

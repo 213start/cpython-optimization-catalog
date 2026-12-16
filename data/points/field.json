@@ -1,6 +1,6 @@
 {
   "id": "field",
-  "group": "属性访问",
+  "group": "属性查找",
   "title": "缓存确认后直取实例字段",
   "mechanism": "同一类型版本下确认默认读取且无同名类属性，字段命中时跳过钩子查找。",
   "source": "Objects/typeobject.c · _Py_slot_tp_getattr_hook / cached_type_value_is",
@@ -9,11 +9,11 @@
     "lookup",
     "guard"
   ],
-  "decision": "过程版本",
-  "conclusion": "Facebook W8 −0.18%（1/2），未通过初筛。",
+  "decision": "不采用",
+  "conclusion": "Facebook W8 −0.18%（1/2）。",
   "notes": [],
-  "family": "属性钩子与字段读取",
-  "rank": 111,
+  "family": "钩子调用与实例字段查找",
+  "rank": 3120,
   "identity": {
     "patch": "field.patch",
     "sha256": "547918e75517ace179dc6a5dbab41f0cc307a5dc80ccff33a2e29e7e310ea4ae"
@@ -55,5 +55,17 @@
         }
       ]
     }
+  ],
+  "area": "对象模型与容器",
+  "aliases": [
+    "属性访问"
+  ],
+  "decision_scope": "已由后续版本替代",
+  "reason": "字段命中时省了查找，字段缺失时却重复查找，整模一升一降。",
+  "coverage_reason": "首版只排了 W8 两对，随后用 lookup 检查缺失字段路径。W1 是属性 CPU 短测。",
+  "coverage_basis": "attr",
+  "cpu_widths": [
+    "W1",
+    "W8"
   ]
 }

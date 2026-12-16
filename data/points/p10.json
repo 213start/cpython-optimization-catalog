@@ -1,6 +1,6 @@
 {
   "id": "p10",
-  "group": "容器与对象",
+  "group": "空闲链表",
   "title": "复用闭包 cell 对象",
   "mechanism": "清除原值并解除 GC 跟踪后，使用上限 32 个对象的空闲链表复用 cell。",
   "source": "Objects/cellobject.c · PyCell_New / cell_dealloc，Include/internal/pycore_freelist_state.h",
@@ -10,11 +10,11 @@
     "p12t",
     "p12r"
   ],
-  "decision": "仅组合",
-  "conclusion": "Facebook W4 −1.40%（0/2）。CPU 闭包用例改善，三个模型均无稳定单项收益。",
+  "decision": "不采用",
+  "conclusion": "Facebook W4 −1.40%（0/2），HSTU −0.11%（1/2）。",
   "notes": [],
   "family": "闭包单元复用",
-  "rank": 350,
+  "rank": 4210,
   "identity": {
     "patch": "p10.patch",
     "sha256": "9f08b22cb2e830c2a5e0eba7841a270802dcdac3481e880e56cc88147fe0d9f8",
@@ -119,5 +119,14 @@
         }
       ]
     }
+  ],
+  "area": "内存管理与回收",
+  "decision_scope": "单项不启用，仅随组合评估",
+  "reason": "闭包调用短测省时 15.48%，三个模型均未得到稳定单项收益。仅保留组合内验证。",
+  "coverage_reason": "三个入口都有闭包操作，各初筛两对。RecSDK 固定 W1。创建与调用闭包仅测 W1，W4 只测创建 cell。",
+  "coverage_basis": "cpucard",
+  "cpu_widths": [
+    "W1",
+    "W4"
   ]
 }

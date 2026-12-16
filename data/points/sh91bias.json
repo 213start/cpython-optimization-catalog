@@ -1,6 +1,6 @@
 {
   "id": "sh91bias",
-  "group": "共享引用",
+  "group": "共享引用计数",
   "title": "延迟计数对象直接原子减引用",
   "mechanism": "仅在延迟计数标记及完整偏置同时存在时，用一次原子减法替换共享减引用的 CAS 循环。",
   "source": "Objects/object.c · _Py_DecRefSharedIsDead",
@@ -8,13 +8,13 @@
   "links": [
     "sh91member"
   ],
-  "decision": "不建议",
-  "conclusion": "Facebook W8 −0.87%，0/2 提速。每批 CAS 失败 84.83 → 16.21 次。",
+  "decision": "不采用",
+  "conclusion": "W8 −0.87%（0/2）。每批 CAS 失败 84.83 → 16.21 次。",
   "notes": [
     "仅限 64 位、未启用引用调试的自由线程构建。保留状态低位和未命中时的合并、入队及释放语义。"
   ],
   "family": "共享减引用",
-  "rank": 410,
+  "rank": 4110,
   "identity": {
     "patch": "sh91bias.patch",
     "sha256": "7ac463c8009450090fdfbbdf2cd5708b842543d6403b01ce6add3349fb7a5a75",
@@ -55,5 +55,11 @@
         }
       ]
     }
-  ]
+  ],
+  "area": "内存管理与回收",
+  "decision_scope": "",
+  "reason": "重试减少后仍需更新共享字段，两对整模 CPU 用时都增加。",
+  "coverage_reason": "W8 吞吐两对都下降，未扩测。W1 只做引用计数诊断，不能作为 W1 吞吐对照。",
+  "coverage_basis": "share",
+  "cpu_widths": []
 }

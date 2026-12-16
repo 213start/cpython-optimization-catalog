@@ -1,16 +1,16 @@
 {
   "id": "p08",
-  "group": "容器与对象",
+  "group": "列表扩容",
   "title": "扩大线程私有列表的增长余量",
   "mechanism": "容量 32 至 1023、独占引用且每次只增长一项时，将预留比例从 1/8 调至 1/4。",
   "source": "Objects/listobject.c · list_resize",
   "related": "只影响列表扩容，未纳入组合。",
   "links": [],
-  "decision": "不建议",
-  "conclusion": "Facebook W4 −0.11%（1/2），需额外空间。",
+  "decision": "不采用",
+  "conclusion": "Facebook W4 −0.11%（1/2），列表容量 352 → 360。",
   "notes": [],
   "family": "列表容量",
-  "rank": 330,
+  "rank": 3310,
   "identity": {
     "patch": "p08.patch",
     "sha256": "aba86e1d7997270ed5aaaf811557e4264661141fc4b3d949c59d69a441e4e34e",
@@ -49,5 +49,13 @@
         }
       ]
     }
+  ],
+  "area": "对象模型与容器",
+  "decision_scope": "",
+  "reason": "追加扩容次数减少，但额外占用 8 个指针位，整模没有确认收益。",
+  "coverage_reason": "推导式短测只配置 W1。Facebook 每批约 702 次追加，实测 W4 两对，未记录其他档位的取舍。",
+  "coverage_basis": "cpucard",
+  "cpu_widths": [
+    "W1"
   ]
 }

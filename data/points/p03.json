@@ -1,6 +1,6 @@
 {
   "id": "p03",
-  "group": "容器与对象",
+  "group": "关键字参数",
   "title": "跳过空合并并简化单关键字调用",
   "mechanism": "精确空字典跳过 DICT_MERGE，短调用含一个关键字时另用栈数组转发。",
   "source": "Python/bytecodes.c · DICT_MERGE，Objects/call.c · _PyVectorcall_Call",
@@ -8,11 +8,11 @@
   "links": [
     "p03e"
   ],
-  "decision": "过程版本",
-  "conclusion": "Facebook W4 初筛 +8.25%，复测约 +0.005%（3/6），未复现。",
+  "decision": "不采用",
+  "conclusion": "Facebook W4 初筛 +8.25%，复测 +0.005%（3/6）。",
   "notes": [],
   "family": "关键字字典合并",
-  "rank": 310,
+  "rank": 2210,
   "identity": {
     "patch": "p03.patch",
     "sha256": "9c2f31495f86f2a7b493dec57e68786269ad9dbde7db6ce07b2444683ead8e46",
@@ -151,5 +151,14 @@
         }
       ]
     }
+  ],
+  "area": "解释执行与调用",
+  "decision_scope": "已由后续版本替代",
+  "reason": "初筛两对均有同板活动，换序复测接近持平，组合改用只跳过空字典的 p03e。",
+  "coverage_reason": "因 W4 首轮波动大，固定 W4 追加六对。RecSDK 串行只做初筛，未记录其他模型或档位的取舍。",
+  "coverage_basis": "repeat",
+  "cpu_widths": [
+    "W1",
+    "W4"
   ]
 }

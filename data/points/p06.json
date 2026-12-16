@@ -1,6 +1,6 @@
 {
   "id": "p06",
-  "group": "调用与栈帧",
+  "group": "字节码特化",
   "title": "扩大 C 方法调用特化的接收者范围",
   "mechanism": "描述符允许时让子类接收者继续命中无参数、快速及带关键字的 C 方法调用特化。",
   "source": "Python/bytecodes.c · _CALL_METHOD_DESCRIPTOR_NOARGS / FAST / FAST_WITH_KEYWORDS",
@@ -11,11 +11,11 @@
     "p12t",
     "p12r"
   ],
-  "decision": "仅组合",
-  "conclusion": "Facebook W4 +1.10%、HSTU +0.85%，各仅 1/2 提速。",
+  "decision": "不采用",
+  "conclusion": "Facebook W4 +1.10%，HSTU +0.85%，均为 1/2。",
   "notes": [],
   "family": "C 方法特化",
-  "rank": 240,
+  "rank": 2420,
   "identity": {
     "patch": "p06.patch",
     "sha256": "b2bd302dfdc257e52a64fdb2fe682b4e6a7e93378486b64adcb4a26ce137c62f",
@@ -87,5 +87,14 @@
         }
       ]
     }
+  ],
+  "area": "解释执行与调用",
+  "decision_scope": "单项不启用，仅随组合评估",
+  "reason": "两种模型换序后收益都改变方向，子类方法的局部提速没有稳定传到整模。",
+  "coverage_reason": "先测子类特化回退较多的 Facebook 和 HSTU。CPU 只对 count 补 W4。其他工况未记录扩测原因。",
+  "coverage_basis": "cpucard",
+  "cpu_widths": [
+    "W1",
+    "W4"
   ]
 }

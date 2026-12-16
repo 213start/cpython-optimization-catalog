@@ -1,6 +1,6 @@
 {
   "id": "p12t",
-  "group": "组合验证",
+  "group": "组合与消融",
   "title": "六项组合（去掉读行）",
   "mechanism": "合并 p01v、p02r、p03e、p05、p06 和 p10。",
   "source": "Objects/、Python/bytecodes.c · 见六个成员",
@@ -15,11 +15,11 @@
     "p11",
     "p12r"
   ],
-  "decision": "保留观察",
-  "conclusion": "Facebook W1 +3.73%（5/6），W4 +0.10%（3/6）。全部区组有同板活动。",
+  "decision": "不采用",
+  "conclusion": "相对原版，Facebook W1 +3.73%（5/6），W4 +0.10%（3/6）。",
   "notes": [],
   "family": "解释执行组合与消融",
-  "rank": 911,
+  "rank": 6120,
   "identity": {
     "patch": "p12t.patch",
     "sha256": "196282277a36bdbbbcc31874774c1257304c771acf8103b9395ca976e0c67b46",
@@ -35,5 +35,24 @@
     "p05",
     "p06",
     "p10"
+  ],
+  "area": "跨子系统组合",
+  "decision_scope": "仅拆分读行贡献",
+  "reason": "W4 无稳定提升，全部区组都有同板活动。只作拆分 p11 贡献的对照，不单独启用。",
+  "coverage_reason": "为分离读行改动，只在使用管道的 Facebook W1、W4 做三方轮换。无独立双臂复验。",
+  "coverage_basis": "combo",
+  "cpu_widths": [
+    "W1",
+    "W4"
+  ],
+  "aux_scenes": [
+    [
+      "Facebook",
+      "W1"
+    ],
+    [
+      "Facebook",
+      "W4"
+    ]
   ]
 }

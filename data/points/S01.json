@@ -1,6 +1,6 @@
 {
   "id": "S01",
-  "group": "线程与锁",
+  "group": "互斥锁争用",
   "title": "互斥锁让出后重读状态",
   "mechanism": "每次 _Py_yield 后原子重读锁状态，若锁已释放则提前尝试获取。",
   "source": "Python/lock.c · _PyMutex_LockTimed",
@@ -8,13 +8,13 @@
   "links": [
     "S02"
   ],
-  "decision": "不建议",
-  "conclusion": "Facebook W8 +2.17%，仅 1/2 提速。CPU W4 共享字典写入 −33.13%。",
+  "decision": "不采用",
+  "conclusion": "W8 +2.17%（1/2）。CPU W4 共享字典 −33.13%。",
   "notes": [
     "卡 15 原版 W8 每批让出与停放约占周期 0.197%。W1 诊断未走竞争路径，不能把 W1 提速归于状态重读。"
   ],
   "family": "互斥锁等待策略",
-  "rank": 510,
+  "rank": 1110,
   "identity": {
     "patch": "reload.patch",
     "sha256": "9c7a45bc706265f759b75265b7cb09ac32d0163ca87742a5e170d3d4322772ed"
@@ -190,5 +190,17 @@
         }
       ]
     }
+  ],
+  "area": "多线程与同步",
+  "decision_scope": "",
+  "reason": "让出后重读对分散竞争有效，但同一把短锁的 W8 吞吐下降 48.03%，不适合通用启用。",
+  "coverage_reason": "已测五档。W8 正反序方向相反，共享写入也回退，取消后续复验。",
+  "coverage_basis": "lock",
+  "cpu_widths": [
+    "W1",
+    "W2",
+    "W4",
+    "W8",
+    "W16"
   ]
 }

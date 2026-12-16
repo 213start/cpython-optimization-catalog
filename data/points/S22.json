@@ -1,6 +1,6 @@
 {
   "id": "S22",
-  "group": "返回与唤醒",
+  "group": "停放与唤醒",
   "title": "只差一人时跳过停放",
   "mechanism": "准备停放时若只差最后一名则继续运行，已停放者仍等原到齐信号。",
   "source": "Python/ceval_gil.c · PyEval_RestoreThread",
@@ -9,11 +9,11 @@
     "S21",
     "S23"
   ],
-  "decision": "不建议",
-  "conclusion": "Facebook W8 +0.22%，正序 +1.06%，反序 −0.62%。",
+  "decision": "不采用",
+  "conclusion": "W8 +0.22%。正序 +1.06%，反序 −0.62%。",
   "notes": [],
   "family": "条件停放与唤醒",
-  "rank": 722,
+  "rank": 1530,
   "identity": {
     "patch": "staggersingle.patch",
     "sha256": "c8196a11c576ca0e71bc3e7c090677d406d8f2b041ec3b6f4a5b9e01d0a50df1"
@@ -53,5 +53,11 @@
         }
       ]
     }
-  ]
+  ],
+  "area": "多线程与同步",
+  "decision_scope": "",
+  "reason": "少等最后一个线程的增益未复现，两对每批 CPU 均增加。",
+  "coverage_reason": "W8 原首对受同卡其他进程影响而作废。重跑后两对一升一降，只收录重跑的两对，未扩档。",
+  "coverage_basis": "wake",
+  "cpu_widths": []
 }

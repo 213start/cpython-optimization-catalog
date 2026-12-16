@@ -1,6 +1,6 @@
 {
   "id": "p01v",
-  "group": "调用与栈帧",
+  "group": "调用协议",
   "title": "复用 vectorcall 的 self 预留位",
   "mechanism": "普通可调用实例有可写预留位且无独立 vectorcall 时，复用参数数组前置 self。",
   "source": "Objects/call.c · PyObject_Vectorcall，Objects/typeobject.c · _Py_slot_tp_call",
@@ -11,11 +11,11 @@
     "p12t",
     "p12r"
   ],
-  "decision": "仅组合",
-  "conclusion": "Facebook W4 −0.03%（2/4）。RecSDK +0.38%，正反序方向相反。",
+  "decision": "不采用",
+  "conclusion": "Facebook W4 −0.03%（2/4），RecSDK +0.38%（2/4）。",
   "notes": [],
   "family": "可调用实例的传参",
-  "rank": 212,
+  "rank": 2130,
   "identity": {
     "patch": "p01v.patch",
     "sha256": "3ca9fb69a408e084e2faeba10fe8f9b9da1f5a8f27aa212767ecac4eb231c6bd",
@@ -153,5 +153,14 @@
         }
       ]
     }
+  ],
+  "area": "解释执行与调用",
+  "decision_scope": "单项不启用，仅随组合评估",
+  "reason": "三套入口都有正有负。虽进入 p12r，尚未证明单独复用预留位能提高整模吞吐。",
+  "coverage_reason": "包装调用短测改善后，按三套原入口复测。RecSDK 固定 W1，Facebook 只排 W4，未对单项扩档。",
+  "coverage_basis": "vector",
+  "cpu_widths": [
+    "W1",
+    "W4"
   ]
 }

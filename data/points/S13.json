@@ -1,6 +1,6 @@
 {
   "id": "S13",
-  "group": "原生调用调度",
+  "group": "原生调用错峰",
   "title": "根据短调用返回提示让行",
   "mechanism": "同址调用多次在 1–16 µs 内返回且仍有同伴在途时，后来线程最多按 1.5 µs 预算让行。",
   "source": "Python/ceval_gil.c · PyEval_SaveThread / PyEval_RestoreThread",
@@ -9,13 +9,13 @@
     "S12",
     "S14"
   ],
-  "decision": "保留观察",
-  "conclusion": "Facebook W8 初筛 +1.15%，复验 +3.49%，合计 4/4 提速。W1 −10.86%，W2 −5.07%。",
+  "decision": "不采用",
+  "conclusion": "W8 初筛 +1.15%，复验 +3.49%。W1 −10.86%，W2 −5.07%。",
   "notes": [
     "W8 初筛和复验的每批 CPU 分别增加 3.74%、4.19%。独立诊断未见分配器等待减少。仅保留为 W8 研究候选。"
   ],
   "family": "原生调用入口错峰",
-  "rank": 612,
+  "rank": 1330,
   "identity": {
     "patch": "staggerack.patch",
     "sha256": "64b98c284733688830c232419f9113a7a67b2bbeefa31b904ef37448d6a4f49f"
@@ -229,6 +229,13 @@
   "aliases": [
     "S13G",
     "S13R",
-    "staggerack"
-  ]
+    "staggerack",
+    "原生调用调度"
+  ],
+  "area": "多线程与同步",
+  "decision_scope": "仅保留 W8 实验",
+  "reason": "W8 四对均快，但复验 CPU 增加 4.19%。低并发均回退，W4、W16 各仅 1/2 提速，保留为 W8 研究候选。",
+  "coverage_reason": "W8 初筛和换序复验均通过，已补齐五档。没有其他模型的复验记录。",
+  "coverage_basis": "start",
+  "cpu_widths": []
 }

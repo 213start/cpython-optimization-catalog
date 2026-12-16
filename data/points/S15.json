@@ -1,6 +1,6 @@
 {
   "id": "S15",
-  "group": "线程与锁",
+  "group": "线程附着与脱离",
   "title": "关 GIL 时跳过无效取锁调用",
   "mechanism": "常规附着遇到 GIL 关闭且线程无须退出时，跳过会立即返回的 _PyEval_AcquireLock。",
   "source": "Python/pystate.c · _PyThreadState_Attach",
@@ -9,13 +9,13 @@
     "p07",
     "S16"
   ],
-  "decision": "不建议",
-  "conclusion": "Facebook W8 −0.38%，正序 +3.11%，反序 −3.87%。",
+  "decision": "不采用",
+  "conclusion": "W8 −0.38%。正序 +3.11%，反序 −3.87%。",
   "notes": [
     "仅在自由线程发布构建尝试。两组原版吞吐相差约 3.86%，未确认独立收益。"
   ],
   "family": "线程状态切换",
-  "rank": 521,
+  "rank": 1220,
   "identity": {
     "patch": "ftattach.patch",
     "sha256": "f26d228911b3144a663bdd332c2c70a37e942089fb4c5167cd4e4cdd83bf7bcd"
@@ -55,5 +55,11 @@
         }
       ]
     }
-  ]
+  ],
+  "area": "多线程与同步",
+  "decision_scope": "",
+  "reason": "跳过立即返回的取锁调用，换序后吞吐反向，不能确认有收益。",
+  "coverage_reason": "先在 W8 检验附着开销。两对未同时提速，未复验或扩大并发范围。",
+  "coverage_basis": "return",
+  "cpu_widths": []
 }

@@ -9,7 +9,7 @@ const query = el('query');
 const norm = s => s.trim().toLowerCase().replaceAll('，',' ').replaceAll(',',' ');
 const tokens = () => norm(query.value).split(/\s+/).filter(Boolean);
 const catalog = items.map(element => ({
-  element, text:norm(element.dataset.search), group:element.closest('tbody').dataset.section,
+  element, text:norm(element.dataset.search), group:element.closest('tbody').dataset.section, sub:element.dataset.sub,
   state:element.dataset.status, scenes:JSON.parse(element.dataset.scenes),
   id:element.id.slice(6).toLowerCase()
 }));
@@ -27,22 +27,29 @@ function filter(reposition=false) {
   for (const it of catalog) {
     const matches = (!status || it.state===status) && (exact ? exact===it : terms.every(t=>it.text.includes(t))) &&
       ((!model && !width) || it.scenes.some(s=>(!model || s[0]===model) && (!width || s[1]===width)));
-    if (matches) groupCounts.set(it.group,(groupCounts.get(it.group)||0)+1);
-    it.element.hidden = !matches || (!!group && it.group!==group);
+    const sub=it.group+' / '+it.sub;
+    if (matches) for(const key of ['',it.group,sub]) groupCounts.set(key,(groupCounts.get(key)||0)+1);
+    it.element.hidden = !matches || (!!group && it.group!==group && sub!==group);
     if (!it.element.hidden) shown++;
   }
   for (const node of sections) {
-    const matches=node.querySelectorAll('.item:not([hidden])').length;
-    node.hidden=!matches;
-    node.querySelector('small').textContent=matches+' 项';
+    const entries=Array.from(node.querySelectorAll('.item:not([hidden])'));
+    node.hidden=!entries.length;
+    node.querySelector('small').textContent=entries.length+' 项';
+    for(const line of node.querySelectorAll('.minor'))line.hidden=!entries.some(r=>r.dataset.sub===line.dataset.sub);
   }
   for (const btn of buttons) {
     const g=btn.dataset.group;
     btn.setAttribute('aria-pressed',String(g===group));
-    btn.querySelector('small').textContent=g?groupCounts.get(g)||0:Array.from(groupCounts.values()).reduce((a,b)=>a+b,0);
+    btn.querySelector('small').textContent=groupCounts.get(g)||0;
+    if(btn.nextElementSibling?.classList.contains('subgroups')){
+      const open=g===group || group.startsWith(g+' / ');
+      btn.nextElementSibling.hidden=!open;
+      btn.classList.toggle('parent-active',open && g!==group);
+    }
   }
   for (const node of selectors) node.classList.toggle('chosen',!!node.value);
-  el('found').textContent='显示 '+shown+' / '+items.length+' 项'+(group?'　·　'+group:'');
+  el('found').textContent='显示 '+shown+' / '+items.length+' 项　·　限定采用 '+catalog.filter(it=>!it.element.hidden && it.state==='采用').length+' 项';
   el('empty').hidden=shown>0;
   const related=annotations.filter(a=>!exact && terms.length &&
     (shown===0 || terms.some(t=>['s10','mp','多进程','per_stream_queue'].includes(t))) &&

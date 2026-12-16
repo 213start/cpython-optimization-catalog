@@ -1,6 +1,6 @@
 {
   "id": "S18",
-  "group": "返回与唤醒",
+  "group": "返回时序",
   "title": "连续返回到第 64 次再等",
   "mechanism": "同址连续返回第 16 次登记，第 64 次仍未达到前组人数时短等。",
   "source": "Python/ceval_gil.c · PyEval_RestoreThread",
@@ -10,13 +10,13 @@
     "S19",
     "S20"
   ],
-  "decision": "不建议",
-  "conclusion": "Facebook W8 −1.24%，0/2 提速。P99 降 33.97%，CPU 增 5.64%。",
+  "decision": "不采用",
+  "conclusion": "W8 −1.24%（0/2），P99 −33.97%。",
   "notes": [
     "单线程预算 160 µs、整组预算 240 µs。原版轨迹中能连续出现 64 次的主要是 _Py_read 返回，可能依赖管道协议。"
   ],
   "family": "返回时的短等待",
-  "rank": 712,
+  "rank": 1430,
   "identity": {
     "patch": "staggerrun.patch",
     "sha256": "7982d3bb211222a6e757f356af8f1e8e101fd5b4561d2025a0553eaf0143b66c"
@@ -56,5 +56,11 @@
         }
       ]
     }
-  ]
+  ],
+  "area": "多线程与同步",
+  "decision_scope": "",
+  "reason": "减少慢批的同时每批 CPU 增加 5.64%。只保留时延实验结果，不用于提高吞吐。",
+  "coverage_reason": "W8 两对吞吐均下降。按吞吐目标停止，未因 P99 下降扩大测试。",
+  "coverage_basis": "return",
+  "cpu_widths": []
 }

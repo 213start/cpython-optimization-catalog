@@ -17,14 +17,14 @@
 <main class="wrap">
 <div class="intro">
 <div><div class="eyebrow">CPython {{version}} <i></i> Kunpeng 920 <i></i> Ascend 910</div>
-<h1>{{title}}</h1><p>按机制检索已有改动，核对实测收益、回退场景与版本关系。</p></div>
-<dl class="stats"><div><dt>优化方向</dt><dd>{{directions}}</dd></div><div><dt>受测版本</dt><dd>{{count}}</dd></div><div><dt>整模分组</dt><dd>{{rowcount}}</dd></div><div><dt>配对记录</dt><dd>{{comparisons}}</dd></div></dl>
+<h1>{{title}}</h1><p>按改动所在的运行时子系统归类。采用建议仅适用于标明的实测场景。</p></div>
+<dl class="stats"><div><dt>大类</dt><dd>{{directions}}</dd></div><div><dt>受测版本</dt><dd>{{count}}</dd></div><div><dt>整模分组</dt><dd>{{rowcount}}</dd></div><div><dt>配对记录</dt><dd>{{comparisons}}</dd></div></dl>
 </div>
 <div id="catalog" class="layout">
 <aside>
 <div class="rail enhanced">
-<h2>优化方向</h2>
-<div id="groupMenu"><button aria-pressed="true" data-group=""><span>全部方向</span><small>{{count}}</small></button>{{menu}}</div>
+<h2>优化大类</h2>
+<div id="groupMenu"><button aria-pressed="true" data-group=""><span>全部大类</span><small>{{count}}</small></button>{{menu}}</div>
 <hr><a href="#archive">已撤回的方案 <span>↘</span></a><a href="#method">去重与统计口径 <span>↘</span></a>
 </div>
 <div class="timestamp">更新于 {{updated}}</div>
@@ -33,19 +33,19 @@
 <div class="toolbar enhanced">
 <div class="filters">
 <label class="find"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg><input id="query" type="search" placeholder="搜索编号、改动、函数或源码路径" aria-label="搜索优化点"><kbd>/</kbd></label>
-<select id="direction" aria-label="方向">{{groups}}</select>
-<select id="model" aria-label="模型">{{models}}</select>
+<select id="direction" aria-label="优化大类和子方向">{{groups}}</select>
+<select id="model" aria-label="模型或 CPU 短测">{{models}}</select>
 <select id="width" aria-label="并发">{{widths}}</select>
-<select id="status" aria-label="结论">{{states}}</select>
+<select id="status" aria-label="采用建议">{{states}}</select>
 <button id="reset">重置</button>
 </div>
-<div class="filter-info"><span id="found" aria-live="polite"></span><span>筛选定位优化点，明细保留全部工况</span></div>
+<div class="filter-info"><span id="found" aria-live="polite"></span><span>W1 指一个工作线程，单 rank 指一个训练进程。</span></div>
 </div>
 <div id="context-match" hidden></div>
 <div id="archive-match" hidden>有命中的撤回记录，旧结果不计入收益。 <a href="#archive">查看撤回原因 ↘</a></div>
 <table class="index" aria-label="按方向分类的优化点列表">
-<colgroup><col style="width:11%"><col style="width:44%"><col style="width:35%"><col style="width:10%"></colgroup>
-<thead><tr><th>编号</th><th>优化点与改动</th><th>优化幅度与结论</th><th>详细数据</th></tr></thead>
+<colgroup><col style="width:30%"><col style="width:30%"><col style="width:31%"><col style="width:9%"></colgroup>
+<thead><tr><th>编号与优化点</th><th>实测幅度与采用建议</th><th>测试范围与原因</th><th>详细数据</th></tr></thead>
 {{index}}</table>
 <div id="empty" hidden>没有相符的优化点。<button id="clear">清除筛选</button></div>
 </section></div>
@@ -53,7 +53,7 @@
 <p>同一机制的变体共用一张表。对照在前、候选在后。增幅取逐对变化的中位数，点击“逐对数据”查看运行顺序、原始值和来源。</p>
 <div class="legend"><span class="up">▲ 吞吐提高</span><span class="down">▼ 吞吐下降</span><span>时延和 CPU 耗时降低更好</span></div>
 {{metrics}}</section>
-<section id="supplement" class="chapter"><h2>补充实验与机制诊断</h2><p>CPU 短测、消融对照与插桩结果单独统计。各表右侧的编号可返回对应的整模记录。</p>
+<section id="supplement" class="chapter"><h2>补充实验与机制诊断</h2><p>CPU 短测、消融对照与插桩结果单独统计。各表右侧的编号可返回对应优化点。</p>
 <details class="localnav"><summary>按表名快速定位</summary><div>{{navtables}}</div></details>{{appendix}}</section>
 <section id="controls" class="chapter"><h2>外部对照与原版诊断</h2><p>进程隔离、框架队列和原版参数扫描会改变资源共享范围或并发条件。这些结果只用于判断瓶颈，不计入 CPython 源码改动收益。</p>{{context}}</section>
 <section id="archive" class="chapter"><h2>撤回与废弃记录</h2><p>保留旧编号和撤回原因，供后续查重。以下数字不参与目录和整模配对统计。</p>{{withdrawn}}</section>
@@ -62,7 +62,9 @@
 <section><h3>先查机制，再查编号</h3><p>用源码文件、函数名或补丁 SHA-256 搜索。比较触发条件、减少了哪一步操作、对象持有期和回退路径。同一实现新增模型、线程数或复验轮次时沿用原编号。换了实现需保留与旧版的差异。</p><p>同方向的版本放在一起，组合单列。S13R 和 S13G 分别对应 S13 换序复验和扩档。guard 对原版和对旧 A 采用不同对照。</p></section>
 <section><h3>一对如何计算</h3><p>吞吐变化 = (候选 ÷ 对照 − 1) × 100%。每组分别计算两臂中位数和配对变化中位数。正向对数只统计吞吐提高的配对。范围为最低至最高配对增幅。AB 是对照先跑，BA 是候选先跑。</p><p>组内只有一两对时只能视为初筛。同组复用原版时不能视为独立实验。顺序、同板活动和其他噪声都会影响结果。</p></section>
 <section><h3>读懂工况</h3><p>W 表示工作线程数，BS 表示批量。Facebook 与 RecSDK 为推理样本/s，HSTU 为训练目标 token/s。步时、P95、P99 以毫秒计。横线表示没有对应记录。CPU 诊断不计入整模吞吐。</p><p>原版基于 CPython {{version}}，提交 <code>{{base}}</code>。卡 6 guard 使用同路径重编原版。卡 15 历史受控入口与冻结入口分开比较。跨卡、不同入口和 GIL 模式不可直接相减。</p></section>
-<section><h3>结论能用于哪些场景</h3><p>“限定使用”仅指表内实测工况。“仅组合”表示参与组合评估，单项收益尚未确认。“保留观察”需要更多证据。“过程版本”用于追溯演进。“不建议”指当前证据不支持默认启用。</p><p>目录含仅 CPU 短测和仅三方对照的版本。三方、双基线、CPU、诊断、进程及框架配置对照不并入 {{comparisons}} 对主记录。项目内的来源标识用于定位归档，浏览本页不需要原始日志。</p></section>
+<section><h3>采用建议如何理解</h3><p>共 {{approved}} 项建议在标注的场景采用，{{rejected}} 项不建议单独采用。采用建议依据整模吞吐、正确性和回退风险，不表示已经部署。进入组合的单项未必有独立收益。未测的档位没有可引用的增幅。</p><p>目录含仅 CPU 短测和仅三方对照的版本。三方、双基线、CPU、诊断、进程及框架配置对照不并入 {{comparisons}} 对主记录。项目内的来源标识用于定位归档，浏览本页不需要原始日志。</p></section>
+<section><h3>为什么有些项目只有 W1</h3><p>卡 7 的 RecSDK 部署入口按单工作线程运行，HSTU 单 rank 不能当作 W1。CPU 短测先用单线程隔离操作耗时，只有脚本选定的用例追加 W4。卡 5 的线程方案则先做 W8 两种运行顺序，结果一致并通过复验才考虑扩档。</p><p>每项明细中可展开“源码位置、版本与测试范围依据”，查看对应排程或诊断索引。未记载的选择原因不作推断。</p></section>
+<section><h3>大类依据</h3><p>按主要改动路径参照 CPython 3.14 的线程状态与同步、解释器与调用协议、对象与容器、内存管理、标准库 I/O 五类子系统整理。跨子系统验证另列一类。多线程下测过的普通字节码优化仍归到解释执行。</p><p>分类依据见 CPython 源码树中的 InternalDocs/interpreter.md、Doc/c-api 下的 call、threads、synchronization、object、dict 文档，以及自由线程指南和 io 标准库文档。这是本台账采用的分类方式。</p></section>
 </div></section>
 <footer>CPython {{version}}　·　{{updated}}　·　离线数据快照 <a href="#top">返回顶部 ↑</a></footer>
 </main>
