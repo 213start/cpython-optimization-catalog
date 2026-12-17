@@ -1,6 +1,9 @@
 {
   "id": "p08",
-  "group": "列表扩容",
+  "area": "通用优化",
+  "group": "容器与切片",
+  "subsystem": "对象模型与容器",
+  "classification_note": "只在列表由当前线程独占时调整容量。自由线程构建是适用条件，目标是减少扩容复制。",
   "title": "扩大线程私有列表的增长余量",
   "mechanism": "容量 32 至 1023、独占引用且每次只增长一项时，将预留比例从 1/8 调至 1/4。",
   "source": "Objects/listobject.c · list_resize",
@@ -50,7 +53,6 @@
       ]
     }
   ],
-  "area": "对象模型与容器",
   "decision_scope": "",
   "reason": "整模没有确认提速。351 项推导式额外预留 8 个指针位，空间代价随实际大小变化。",
   "coverage_reason": "推导式短测只配置 W1。Facebook 每批约 702 次追加，实测 W4 两对，未记录其他档位的取舍。",

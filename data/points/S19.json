@@ -1,6 +1,8 @@
 {
   "id": "S19",
-  "group": "返回时序",
+  "area": "多线程优化",
+  "group": "原生返回协调",
+  "subsystem": "线程状态与同步",
   "title": "下一名线程到达即结束等待",
   "mechanism": "同址连续返回仍在第 16 次登记、第 64 次检查，看到后一名同伴到达即可继续。",
   "source": "Python/ceval_gil.c · PyEval_RestoreThread",
@@ -53,7 +55,6 @@
       ]
     }
   ],
-  "area": "多线程与同步",
   "decision_scope": "",
   "reason": "减少需要等候的同伴后，吞吐和尾时延都变差。",
   "coverage_reason": "只测 W8，正反序吞吐各降 1.79%、3.57%，未继续扩档。",

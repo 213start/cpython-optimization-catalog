@@ -1,6 +1,8 @@
 {
   "id": "p01",
-  "group": "调用协议",
+  "area": "通用优化",
+  "group": "函数调用与传参",
+  "subsystem": "解释执行与调用",
   "title": "普通可调用实例直接传参",
   "mechanism": "普通 Python __call__ 复用参数向量并在前面加 self，避开中间元组和字典。",
   "source": "Objects/call.c · _PyObject_MakeTpCall，Objects/typeobject.c · _Py_slot_tp_call",
@@ -217,7 +219,6 @@
       ]
     }
   ],
-  "area": "解释执行与调用",
   "decision_scope": "已由后续版本替代",
   "reason": "复测未重现大幅回退，但 W1、W4 也都没有稳定提速。",
   "coverage_reason": "三模型初筛后，因 W4 两对均回退，加测 Facebook W1 和 W4。RecSDK 原入口仅 W1，后续改测传参变体。",

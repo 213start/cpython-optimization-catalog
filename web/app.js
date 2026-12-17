@@ -4,18 +4,25 @@ const el = id => document.getElementById(id);
 const items = Array.from(document.querySelectorAll('tr.item'));
 const sections = Array.from(document.querySelectorAll('[data-section]'));
 const buttons = Array.from(document.querySelectorAll('[data-group]'));
-const selectors = ['direction','model','width','scene','status'].map(el);
+const selectors = ['direction','model','width','scene','status','system'].map(el);
+const comparable=el('comparable');
+const cards=Array.from(document.querySelectorAll('[data-focus]'));
 const query=el('query');
 const folds=Array.from(document.querySelectorAll('.fold'));
 const norm=s=>s.trim().toLowerCase().replaceAll('，',' ').replaceAll(',',' ');
 const tokens=()=>norm(query.value).split(/\s+/).filter(Boolean);
 const catalog=items.map(element=>{
   const badge=element.querySelector('.badge'), restriction=element.querySelector('.restriction');
-  return {element, text:norm(element.dataset.search), group:element.closest('tbody').dataset.section,
-    sub:element.dataset.sub, scenes:JSON.parse(element.dataset.scenes),
+  const evidence=element.querySelector('.evidence');
+  return {element, evidence, fullEvidence:evidence.textContent, text:norm(element.dataset.search), group:element.closest('tbody').dataset.section,
+    sub:element.dataset.sub, system:element.dataset.system, scenes:JSON.parse(element.dataset.scenes),
     id:element.id.slice(6).toLowerCase(), status:element.dataset.status,
     badge, restriction, scope:restriction?.textContent, matched:element.querySelector('.matched')};
 });
+const goals=new Map(cards.flatMap(card=>{
+  const name=card.dataset.focus;
+  return [[name,name],[name.replace(/优化$/,''),name]];
+}));
 const archiveText=norm(el('archive').textContent);
 const annotations=Array.from(document.querySelectorAll('#controls article')).map(a=>({
   id:a.id, name:a.querySelector('h3').textContent,
@@ -54,19 +61,20 @@ function sceneMatches(t,model,w,scene) {
   return pieces.some(value=>value===t || value.split(/\s+/).includes(t) || value.replaceAll(' ','').replaceAll('·','').includes(t) && !/^(w|bs)\d+$/.test(t));
 }
 function filter(reposition=false) {
-  const [group,model,width,config,status]=selectors.map(node=>node.value);
+  const [group,model,width,config,status,system]=selectors.map(node=>node.value);
   const terms=tokens(), groupCounts=new Map();
   const conditions=terms.filter(condition), words=terms.filter(t=>!condition(t));
   const exact=words.length===1 ? catalog.find(it=>it.id===words[0]) : null;
-  const narrowed=!!(model || width || config || conditions.length);
+  const narrowed=!!(model || width || config || conditions.length || comparable.checked);
   let shown=0, approved=0;
   for(const it of catalog){
-    const eligible=it.scenes.filter(([m,w,c])=>(!model||m===model) && (!width||w===width) &&
+    const eligible=it.scenes.filter(([m,w,c,,,paired])=>(!comparable.checked||paired) &&
+      (!model||m===model) && (!width||w===width) &&
       (!config||c===config) && conditions.every(t=>sceneMatches(t,m,w,c)));
     const positive=eligible.some(s=>s[3]);
     const verdict=positive?'采用':'不采用';
-    const matches=eligible.length && (!status||status===verdict) &&
-      (exact ? exact===it : words.every(t=>it.text.includes(t)));
+    const matches=eligible.length && (!system||it.system===system) && (!status||status===verdict) &&
+      (exact ? exact===it : words.every(t=>goals.has(t)?it.group===goals.get(t):it.text.includes(t)));
     const sub=it.group+' / '+it.sub;
     if(matches)for(const key of ['',it.group,sub])groupCounts.set(key,(groupCounts.get(key)||0)+1);
     it.element.hidden=!matches || (!!group && it.group!==group && sub!==group);
@@ -75,6 +83,8 @@ function filter(reposition=false) {
     it.badge.textContent=verdict;
     it.badge.className='badge '+(positive?'keep':'reject');
     if(it.restriction)it.restriction.textContent=it.status==='采用'&&!positive?'所选工况不在推荐范围':it.scope;
+    it.evidence.textContent=!narrowed ? it.fullEvidence :
+      eligible.some(s=>s[5]) ? '匹配记录含同组 W1 与多线程对照' : '匹配记录无同组 W1 与多线程对照';
     it.matched.hidden=!narrowed;
     it.matched.textContent='';
     if(narrowed){
@@ -96,7 +106,8 @@ function filter(reposition=false) {
     btn.querySelector('small').textContent=groupCounts.get(g)||0;
     btn.classList.toggle('parent-active',!!g && group.startsWith(g+' / '));
   }
-  el('direction').textContent=group.split(' / ').pop()||'全部大类';
+  for(const card of cards)card.setAttribute('aria-pressed',String(card.dataset.focus===group.split(' / ')[0]));
+  el('direction').textContent=group.split(' / ').pop()||'全部目标';
   for(const node of selectors)node.classList.toggle('chosen',!!node.value);
   el('found').textContent='显示 '+shown+' / '+items.length+' 项　·　限定采用 '+approved+' 项';
   el('empty').hidden=shown>0;
@@ -116,6 +127,7 @@ function filter(reposition=false) {
 function reset(reposition=true) {
   query.value='';
   for (const sel of selectors) sel.value='';
+  comparable.checked=false;
   filter(reposition);
 }
 function dimensions(){
@@ -127,7 +139,15 @@ for(const btn of buttons)btn.addEventListener('click',()=>{
   closePanel();
   filter(true);
 });
-for(const sel of selectors)sel.addEventListener('change',()=>filter(true));
+for(const card of cards)card.addEventListener('click',()=>{
+  const area=card.dataset.focus;
+  const direction=el('direction');
+  direction.value=direction.value===area?'':area;
+  const branch=buttons.find(btn=>btn.dataset.group===area);
+  if(direction.value && branch)openBranch(branch.previousElementSibling,true);
+  filter(true);
+});
+for(const sel of [...selectors,comparable])sel.addEventListener('change',()=>filter(true));
 query.addEventListener('input',()=>filter(true));
 for(const id of ['clear','reset'])el(id).addEventListener('click',()=>reset());
 document.addEventListener('keydown',e=>{

@@ -1,6 +1,8 @@
 {
   "id": "S23",
+  "area": "多线程优化",
   "group": "停放与唤醒",
+  "subsystem": "线程状态与同步",
   "title": "按近期超时比例减少停放",
   "mechanism": "按当前线程、返回槽和缺席人数记录最近 8 次正常唤醒或超时。超时超过 4 次后，每 8 次机会才尝试 1 次停放。",
   "source": "Python/ceval_gil.c · PyEval_RestoreThread",
@@ -58,7 +60,6 @@
       ]
     }
   ],
-  "area": "多线程与同步",
   "decision_scope": "",
   "reason": "超时反馈几乎没有改善 P99，吞吐两对均降，且两次候选都出现超过 60 ms 的回执空档。",
   "coverage_reason": "W8 正反序均回退，止于吞吐初筛，未增加线程档位。",

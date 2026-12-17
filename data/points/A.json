@@ -1,6 +1,9 @@
 {
   "id": "A",
-  "group": "属性查找",
+  "area": "通用优化",
+  "group": "属性访问",
+  "subsystem": "对象模型与容器",
+  "classification_note": "用栈引用持有属性钩子，减少一次访问所需的临时强引用。无需其他线程同时读取这个对象。",
   "title": "钩子改用 GC 可见栈引用",
   "mechanism": "以栈引用持有 __getattr__ 和 __getattribute__，减少临时强引用。",
   "source": "Objects/typeobject.c · _Py_slot_tp_getattr_hook",
@@ -354,7 +357,6 @@
     "hook-stackref",
     "属性访问"
   ],
-  "area": "对象模型与容器",
   "decision_scope": "仅卡 15 受控入口 · RecSDK BS8 W2 关 GIL",
   "reason": "关 GIL 直接续发时，八对吞吐均升且 P99 均降。BS128 串行与其他模型未稳定复现。",
   "coverage_reason": "卡 15 用 W1、W2 检查小批量共享开销。卡 7 沿用 RecSDK 串行、Facebook W4 和 HSTU 单 rank 入口，其他档位未记录。",

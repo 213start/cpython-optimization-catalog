@@ -1,6 +1,8 @@
 {
   "id": "S02",
-  "group": "互斥锁争用",
+  "area": "多线程优化",
+  "group": "互斥锁竞争",
+  "subsystem": "线程状态与同步",
   "title": "互斥锁跳过让出循环",
   "mechanism": "自由线程构建将 MAX_SPIN_COUNT 从 40 改成 0，竞争时直接尝试停放。",
   "source": "Python/lock.c · _PyMutex_LockTimed",
@@ -191,7 +193,6 @@
       ]
     }
   ],
-  "area": "多线程与同步",
   "decision_scope": "",
   "reason": "直接停放使单把极短锁的 W8 吞吐下降 79.41%，整模正序 P99 也升高 45.73%。",
   "coverage_reason": "已测五档。W4、W16 各两对小幅正向，W8 未复现，取消后续复验。",

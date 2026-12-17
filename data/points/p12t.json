@@ -1,6 +1,9 @@
 {
   "id": "p12t",
+  "area": "通用优化",
   "group": "组合与消融",
+  "subsystem": "跨子系统",
+  "classification_note": "混合组合。以调用、传参与对象复用为主，另含多线程优化 p05。不能用组合吞吐推断 p05 的独立贡献。",
   "title": "六项组合（去掉读行）",
   "mechanism": "合并 p01v、p02r、p03e、p05、p06 和 p10。",
   "source": "Objects/、Python/bytecodes.c · 见六个成员",
@@ -36,7 +39,6 @@
     "p06",
     "p10"
   ],
-  "area": "跨子系统组合",
   "decision_scope": "仅拆分读行贡献",
   "reason": "W4 无稳定提升，全部区组都有同板活动。只作拆分 p11 贡献的对照，不单独启用。",
   "coverage_reason": "为分离读行改动，只在使用管道的 Facebook W1、W4 做三方轮换。无独立双臂复验。",

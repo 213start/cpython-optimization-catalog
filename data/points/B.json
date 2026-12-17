@@ -1,6 +1,9 @@
 {
   "id": "B",
-  "group": "字节码特化",
+  "area": "通用优化",
+  "group": "属性访问",
+  "subsystem": "解释执行与调用",
+  "classification_note": "扩大 LOAD_ATTR 可特化的范围，直接节省字段读取工作。",
   "title": "保留内联值的字段读取特化",
   "mechanism": "精确实例字典物化后，若仍指向有效内联值，允许 LOAD_ATTR 继续特化。",
   "source": "Python/specialize.c · specialize_dict_access / specialize_dict_access_inline",
@@ -114,7 +117,6 @@
     "split",
     "属性访问"
   ],
-  "area": "解释执行与调用",
   "decision_scope": "待独立复验",
   "reason": "HSTU 两对都有同板活动。Facebook 与 RecSDK 均只有一对提速。W1 短测的特化命中不能证明整模收益。",
   "coverage_reason": "三模型原入口各做两对，RecSDK 固定 W1。另在两套构建中做了 W1 字段读取短测，未记录其他档位的取舍。",

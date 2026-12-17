@@ -1,6 +1,9 @@
 {
   "id": "S13",
+  "area": "多线程优化",
   "group": "原生调用错峰",
+  "subsystem": "线程状态与同步",
+  "classification_note": "调整同址原生调用的进入时机。W1 回退会放大相对 W1 的扩展倍数，还要对照绝对吞吐。",
   "title": "根据短调用返回提示让行",
   "mechanism": "同线程同一入口的短调用评分达到 3，且存在未满 16 µs 的活动提示时，最多执行 64 次 Arm yield，目标预算 1.5 µs。",
   "source": "Python/ceval_gil.c · PyEval_SaveThread / PyEval_RestoreThread",
@@ -233,7 +236,6 @@
     "staggerack",
     "原生调用调度"
   ],
-  "area": "多线程与同步",
   "decision_scope": "仅保留 W8 实验",
   "reason": "W8 四对均快，但复验 CPU 增加 4.19%。低并发均回退，W4、W16 各仅 1/2 提速，保留为 W8 研究候选。",
   "coverage_reason": "W8 初筛和换序复验均通过，已补齐五档。没有其他模型的复验记录。",

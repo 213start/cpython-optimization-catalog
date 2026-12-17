@@ -1,6 +1,8 @@
 {
   "id": "S22",
+  "area": "多线程优化",
   "group": "停放与唤醒",
+  "subsystem": "线程状态与同步",
   "title": "只差一人时跳过停放",
   "mechanism": "准备停放时若只差最后一名则继续运行，已停放者仍等原到齐信号。",
   "source": "Python/ceval_gil.c · PyEval_RestoreThread",
@@ -54,7 +56,6 @@
       ]
     }
   ],
-  "area": "多线程与同步",
   "decision_scope": "",
   "reason": "少等最后一个线程的增益未复现，两对每批 CPU 均增加。",
   "coverage_reason": "W8 原首对受同卡其他进程影响而作废。重跑后两对一升一降，只收录重跑的两对，未扩档。",

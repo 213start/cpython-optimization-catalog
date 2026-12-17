@@ -1,6 +1,8 @@
 {
   "id": "S01",
-  "group": "互斥锁争用",
+  "area": "多线程优化",
+  "group": "互斥锁竞争",
+  "subsystem": "线程状态与同步",
   "title": "互斥锁让出后重读状态",
   "mechanism": "每次 _Py_yield 后原子重读锁状态，若锁已释放则提前尝试获取。",
   "source": "Python/lock.c · _PyMutex_LockTimed",
@@ -191,7 +193,6 @@
       ]
     }
   ],
-  "area": "多线程与同步",
   "decision_scope": "",
   "reason": "让出后重读对分散竞争有效，但同一把短锁的 W8 吞吐下降 48.03%，不适合通用启用。",
   "coverage_reason": "已测五档。W8 正反序方向相反，共享写入也回退，取消后续复验。",

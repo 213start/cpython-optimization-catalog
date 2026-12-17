@@ -1,7 +1,9 @@
 {
   "id": "I02",
-  "area": "对象模型与容器",
+  "area": "通用优化",
   "group": "类型判断",
+  "subsystem": "对象模型与容器",
+  "classification_note": "完全匹配以外的整数判定可直接返回，单线程也会命中。W8 绝对吞吐上升与扩展效率下降可以同时发生。",
   "family": "原生整数的 isinstance 检查",
   "rank": 3410,
   "title": "精确 int 的 isinstance 快速判断",

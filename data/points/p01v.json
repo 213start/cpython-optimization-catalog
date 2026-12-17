@@ -1,6 +1,8 @@
 {
   "id": "p01v",
-  "group": "调用协议",
+  "area": "通用优化",
+  "group": "函数调用与传参",
+  "subsystem": "解释执行与调用",
   "title": "复用 vectorcall 的 self 预留位",
   "mechanism": "普通可调用实例有可写预留位且无独立 vectorcall 时，复用参数数组前置 self。",
   "source": "Objects/call.c · PyObject_Vectorcall，Objects/typeobject.c · _Py_slot_tp_call",
@@ -154,7 +156,6 @@
       ]
     }
   ],
-  "area": "解释执行与调用",
   "decision_scope": "单项不启用，仅随组合评估",
   "reason": "三套入口都有正有负。虽进入 p12r，尚未证明单独复用预留位能提高整模吞吐。",
   "coverage_reason": "包装调用短测改善后，按三套原入口复测。RecSDK 固定 W1，Facebook 只排 W4，未对单项扩档。",

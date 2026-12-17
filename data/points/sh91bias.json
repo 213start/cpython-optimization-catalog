@@ -1,6 +1,9 @@
 {
   "id": "sh91bias",
+  "area": "多线程优化",
   "group": "共享引用计数",
+  "subsystem": "内存管理与回收",
+  "classification_note": "直接改写共享引用计数的更新方式。减少 CAS 重试后仍会写入共享字段。",
   "title": "延迟计数对象直接原子减引用",
   "mechanism": "仅在延迟计数标记及完整偏置同时存在时，用一次原子减法替换共享减引用的 CAS 循环。",
   "source": "Objects/object.c · _Py_DecRefSharedIsDead",
@@ -56,7 +59,6 @@
       ]
     }
   ],
-  "area": "内存管理与回收",
   "decision_scope": "",
   "reason": "重试减少后仍需更新共享字段，两对的每批工作线程 CPU 用时均增加。",
   "coverage_reason": "W8 吞吐两对都下降，未扩测。W1 只做引用计数诊断，不能作为 W1 吞吐对照。",

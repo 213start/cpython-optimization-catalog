@@ -1,6 +1,8 @@
 {
   "id": "p06",
-  "group": "字节码特化",
+  "area": "通用优化",
+  "group": "函数调用与传参",
+  "subsystem": "解释执行与调用",
   "title": "扩大 C 方法调用特化的接收者范围",
   "mechanism": "描述符允许时让子类接收者继续命中无参数、快速及带关键字的 C 方法调用特化。",
   "source": "Python/bytecodes.c · _CALL_METHOD_DESCRIPTOR_NOARGS / _CALL_METHOD_DESCRIPTOR_FAST / _CALL_METHOD_DESCRIPTOR_FAST_WITH_KEYWORDS",
@@ -88,7 +90,6 @@
       ]
     }
   ],
-  "area": "解释执行与调用",
   "decision_scope": "单项不启用，仅随组合评估",
   "reason": "两套整模换序后收益反向。clear 的 W1 短测虽变快，不能由 W4 的 count 短测推断补丁收益。",
   "coverage_reason": "整模仅筛查 Facebook 与 HSTU。CPU 的 W4 只测 count，走未改的 METH_O，作为对照。其他档位未记录取舍。",

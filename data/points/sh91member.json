@@ -1,6 +1,9 @@
 {
   "id": "sh91member",
-  "group": "字典访问",
+  "area": "多线程优化",
+  "group": "共享容器访问",
+  "subsystem": "对象模型与容器",
+  "classification_note": "改变自由线程字典的安全读协议。只检查槽位并复核表和键，避免为共享值临时取强引用。单线程也可能命中。",
   "title": "字典成员判断省去临时引用",
   "mechanism": "对精确字符串键，只在复核键身份和表指针后以值槽非空判定命中，省去取值强引用。",
   "source": "Objects/dictobject.c · _PyDict_Contains_KnownHash",
@@ -57,7 +60,6 @@
       ]
     }
   ],
-  "area": "对象模型与容器",
   "aliases": [
     "共享引用",
     "自由线程"

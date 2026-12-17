@@ -40,7 +40,7 @@ with sync_playwright() as pw:
         assert page.evaluate('innerWidth>=document.body.scrollWidth')
         print(w,page.evaluate("[scrollY,el('groupMenu').clientHeight,el('groupMenu').scrollHeight,rail.getBoundingClientRect().bottom,innerHeight]"))
         assert page.evaluate('rail.getBoundingClientRect().bottom <= innerHeight')
-        page.locator('button[data-group="跨子系统组合 / 组合与消融"]').click()
+        page.locator('button[data-group="通用优化 / 组合与消融"]').click()
         assert page.locator('tr.item:visible').count()>=3
         assert page.evaluate('scrollY')==0
         page.locator('#query').fill('p12r')

@@ -1,6 +1,8 @@
 {
   "id": "p02r",
-  "group": "调用协议",
+  "area": "通用优化",
+  "group": "函数调用与传参",
+  "subsystem": "解释执行与调用",
   "title": "绑定方法短参数转发",
   "mechanism": "无关键字、无可写预留位且至多 3 个位置参数时，使用短栈数组前置 self，保留对象到调用结束。",
   "source": "Objects/classobject.c · method_vectorcall",
@@ -183,7 +185,6 @@
       ]
     }
   ],
-  "area": "解释执行与调用",
   "decision_scope": "单项不启用，仅随组合评估",
   "reason": "修复了旧版过早释放方法的问题，但初筛提速未持续。只随修正组合评估。",
   "coverage_reason": "修正后重测三入口。HSTU 初筛两对均正，另加六对。RecSDK 采用原版串行入口，其余未扩测。",

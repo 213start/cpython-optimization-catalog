@@ -1,6 +1,8 @@
 {
   "id": "S14",
+  "area": "多线程优化",
   "group": "原生调用错峰",
+  "subsystem": "线程状态与同步",
   "title": "按主动切出频率启停错峰",
   "mechanism": "每 256 次符合条件的入口采样一次线程资源用量，按主动切出与 CPU 时间之比启停 S13。",
   "source": "Python/ceval_gil.c · PyEval_SaveThread / PyEval_RestoreThread",
@@ -55,7 +57,6 @@
       ]
     }
   ],
-  "area": "多线程与同步",
   "aliases": [
     "原生调用调度"
   ],

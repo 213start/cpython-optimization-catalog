@@ -1,6 +1,8 @@
 {
   "id": "S20",
+  "area": "多线程优化",
   "group": "停放与唤醒",
+  "subsystem": "线程状态与同步",
   "title": "条件停放与整组唤醒",
   "mechanism": "保留第 16 次登记和第 64 次检查，人数未齐时用 ParkingLot 停放，达标后唤醒同组线程。",
   "source": "Python/ceval_gil.c · PyEval_RestoreThread",
@@ -56,7 +58,6 @@
       ]
     }
   ],
-  "area": "多线程与同步",
   "decision_scope": "",
   "reason": "改成条件停放后每批 CPU 仍增加 4.85%。时延改善没有转化成更高吞吐。",
   "coverage_reason": "W8 两次都未达吞吐目标，因此未复验或测其他档。",

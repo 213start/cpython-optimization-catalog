@@ -1,6 +1,9 @@
 {
   "id": "p12r",
+  "area": "通用优化",
   "group": "组合与消融",
+  "subsystem": "跨子系统",
+  "classification_note": "混合组合。以调用、传参与对象复用为主，另含多线程优化 p05。不能用组合吞吐推断 p05 的独立贡献。",
   "title": "七项修正组合",
   "mechanism": "合并 p01v、p02r、p03e、p05、p06、p10 和 p11。",
   "source": "Objects/、Python/bytecodes.c、Modules/_io/ · 见七个成员",
@@ -547,7 +550,6 @@
     "p10",
     "p11"
   ],
-  "area": "跨子系统组合",
   "decision_scope": "仅 Facebook BS128 关 GIL W1、W4",
   "reason": "这两档的吞吐与 P95 同时改善。W8 只快 0.93% 且六对 P95 均升。其他模型未确认收益。",
   "coverage_reason": "先独立确认 W1、W4，再补原版吞吐较高的 W8。开 GIL 只做 W1、W4 敏感性检查。RecSDK 沿用串行入口。",

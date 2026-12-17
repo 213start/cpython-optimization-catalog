@@ -1,6 +1,8 @@
 {
   "id": "S16",
-  "group": "返回时序",
+  "area": "多线程优化",
+  "group": "原生返回协调",
+  "subsystem": "线程状态与同步",
   "title": "同一位置集中返回时限时等待",
   "mechanism": "对同址稀疏返回按上组到达人数预测本组人数，重新附着前最多按 80 µs 组预算短等。",
   "source": "Python/ceval_gil.c · PyEval_RestoreThread",
@@ -56,7 +58,6 @@
       ]
     }
   ],
-  "area": "多线程与同步",
   "decision_scope": "",
   "reason": "按上一组人数等待，两对吞吐均降，尾时延也变差。",
   "coverage_reason": "先测 W8 集中返回。两对均回退，未做其他并发档或其他模型复验。",

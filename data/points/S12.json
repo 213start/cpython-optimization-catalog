@@ -1,6 +1,8 @@
 {
   "id": "S12",
+  "area": "多线程优化",
   "group": "原生调用错峰",
+  "subsystem": "线程状态与同步",
   "title": "错峰记录冲突后续查",
   "mechanism": "沿用 S11 错峰，从首选槽起最多查 4 个槽。没有可用槽就跳过错峰。",
   "source": "Python/ceval_gil.c · PyEval_SaveThread",
@@ -56,7 +58,6 @@
       ]
     }
   ],
-  "area": "多线程与同步",
   "aliases": [
     "原生调用调度"
   ],

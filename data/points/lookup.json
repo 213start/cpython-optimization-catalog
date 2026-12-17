@@ -1,6 +1,9 @@
 {
   "id": "lookup",
-  "group": "属性查找",
+  "area": "通用优化",
+  "group": "属性访问",
+  "subsystem": "对象模型与容器",
+  "classification_note": "把属性钩子查询移到缺失分支。并发换类是正确性风险，优化目标仍是减少查找。",
   "title": "字段缺失时按需查钩子",
   "mechanism": "沿用 field，实例字段缺失时用栈引用取 __getattr__，版本一致才调用。",
   "source": "Objects/typeobject.c · _Py_slot_tp_getattr_hook / _PyType_LookupStackRefAndVersion",
@@ -57,7 +60,6 @@
       ]
     }
   ],
-  "area": "对象模型与容器",
   "aliases": [
     "属性访问"
   ],

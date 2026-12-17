@@ -1,6 +1,9 @@
 {
   "id": "p12d",
+  "area": "通用优化",
   "group": "组合与消融",
+  "subsystem": "跨子系统",
+  "classification_note": "混合组合。以调用、传参与对象复用为主，另含多线程优化 p05。不能用组合吞吐推断 p05 的独立贡献。",
   "title": "六项组合（去掉 p01v）",
   "mechanism": "合并 p02r、p03e、p05、p06、p10 和 p11。",
   "source": "Objects/、Python/bytecodes.c、Modules/_io/ · 见六个成员",
@@ -224,7 +227,6 @@
     "p10",
     "p11"
   ],
-  "area": "跨子系统组合",
   "decision_scope": "保留作对照",
   "reason": "两档有正向信号，但没有与 p12r 同组直比。保留作组合对照，不作为另一套默认版本。",
   "coverage_reason": "这套不含 p01v 的六项组合只排 W1、W4 各八对。其他线程及模型的独立确认使用 p12r。",

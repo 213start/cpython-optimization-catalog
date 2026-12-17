@@ -1,6 +1,8 @@
 {
   "id": "p01k",
-  "group": "调用协议",
+  "area": "通用优化",
+  "group": "函数调用与传参",
+  "subsystem": "解释执行与调用",
   "title": "仅转发带关键字的实例调用",
   "mechanism": "只在关键字名元组非空时走普通 __call__ 直接转发。",
   "source": "Objects/call.c · _PyObject_MakeTpCall",
@@ -22,7 +24,6 @@
   "rows": [],
   "scope": "仅 CPU 短测",
   "primary_table": "ref-p01-05",
-  "area": "解释执行与调用",
   "decision_scope": "仅 CPU 短测",
   "reason": "只改善部分调用形式，另一条常见路径变慢，缺少整模收益证据。",
   "coverage_reason": "只做 CPU 传参拆分。W4 仅测包装调用，三模型排程选用 p01v，未记录 p01k 的整模结果。",

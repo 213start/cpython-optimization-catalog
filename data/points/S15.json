@@ -1,6 +1,9 @@
 {
   "id": "S15",
-  "group": "线程附着与脱离",
+  "area": "多线程优化",
+  "group": "线程状态切换",
+  "subsystem": "线程状态与同步",
+  "classification_note": "减少重新附着时的线程状态维护。跳过空取锁调用与减少实际锁等待要分开看。",
   "title": "关 GIL 时跳过无效取锁调用",
   "mechanism": "常规附着遇到 GIL 关闭且线程无须退出时，跳过会立即返回的 _PyEval_AcquireLock。",
   "source": "Python/pystate.c · _PyThreadState_Attach",
@@ -56,7 +59,6 @@
       ]
     }
   ],
-  "area": "多线程与同步",
   "decision_scope": "",
   "reason": "跳过立即返回的取锁调用，换序后吞吐反向，不能确认有收益。",
   "coverage_reason": "先在 W8 检验附着开销。两对未同时提速，未复验或扩大并发范围。",

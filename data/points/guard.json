@@ -1,6 +1,9 @@
 {
   "id": "guard",
-  "group": "属性查找",
+  "area": "通用优化",
+  "group": "属性访问",
+  "subsystem": "对象模型与容器",
+  "classification_note": "按需查找钩子。重新核对类型是并发安全条件，收益来自跳过重复查找。",
   "title": "按需查钩子并刷新类型",
   "mechanism": "字段命中跳过取钩子，缺失时重取当前类型并核查版本，慢路径刷新类型。",
   "source": "Objects/typeobject.c · _Py_slot_tp_getattr_hook / cached_type_value_is",
@@ -323,7 +326,6 @@
     "guard_pilot",
     "属性访问"
   ],
-  "area": "对象模型与容器",
   "decision_scope": "不替换旧 A",
   "reason": "不替换旧 A。直接比较没有稳定增量，普通类单线程 attrgetter 短测还慢了 5.53%。",
   "coverage_reason": "W4 初筛两对提速，追加四对复验。另四对直接与旧 A 比较以核实增量。HSTU 并发入口开 GIL，未纳入。",

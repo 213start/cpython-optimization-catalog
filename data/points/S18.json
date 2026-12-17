@@ -1,6 +1,8 @@
 {
   "id": "S18",
-  "group": "返回时序",
+  "area": "多线程优化",
+  "group": "原生返回协调",
+  "subsystem": "线程状态与同步",
   "title": "连续返回到第 64 次再等",
   "mechanism": "同址连续返回第 16 次登记，第 64 次仍未达到前组人数时短等。",
   "source": "Python/ceval_gil.c · PyEval_RestoreThread",
@@ -57,7 +59,6 @@
       ]
     }
   ],
-  "area": "多线程与同步",
   "decision_scope": "",
   "reason": "减少慢批的同时每批 CPU 增加 5.64%。只保留时延实验结果，不用于提高吞吐。",
   "coverage_reason": "W8 两对吞吐均下降。按吞吐目标停止，未因 P99 下降扩大测试。",

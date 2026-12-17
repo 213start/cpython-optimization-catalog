@@ -1,6 +1,9 @@
 {
   "id": "p07",
-  "group": "线程附着与脱离",
+  "area": "多线程优化",
+  "group": "线程状态切换",
+  "subsystem": "线程状态与同步",
+  "classification_note": "改变线程附着、脱离和 QSBR 更新。单线程也要维护线程状态，节省这一步不能单独证明竞争减少。",
   "title": "精简附着、脱离和 QSBR 更新",
   "mechanism": "在无 GIL 路径提前检查锁条件并内联 QSBR 状态更新，保留线程暂停和退出处理。",
   "source": "Python/pystate.c · _PyThreadState_Attach / detach_thread，Include/internal/pycore_qsbr.h · _Py_qsbr_attach / _Py_qsbr_detach",
@@ -83,7 +86,6 @@
       ]
     }
   ],
-  "area": "多线程与同步",
   "aliases": [
     "QSBR",
     "多线程"

@@ -1,6 +1,8 @@
 {
   "id": "S11",
+  "area": "多线程优化",
   "group": "原生调用错峰",
+  "subsystem": "线程状态与同步",
   "title": "同一原生调用入口定时错峰",
   "mechanism": "脱离解释器后，对间隔 16 µs 至 1 ms 的同址重复调用，按 2 µs 间距预约进入时刻。",
   "source": "Python/ceval_gil.c · PyEval_SaveThread",
@@ -56,7 +58,6 @@
       ]
     }
   ],
-  "area": "多线程与同步",
   "aliases": [
     "原生调用调度"
   ],

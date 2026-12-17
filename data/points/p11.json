@@ -1,6 +1,8 @@
 {
   "id": "p11",
+  "area": "通用优化",
   "group": "文件与管道",
+  "subsystem": "标准库与 I/O",
   "title": "无缓冲 FileIO 按字节读行",
   "mechanism": "原生 FileIO 逐字节读行时减少临时 bytes 和方法调用，保留换行边界及覆盖 read 的回退。",
   "source": "Modules/_io/iobase.c · _io__IOBase_readline_impl，Modules/_io/fileio.c · _PyFileIO_ReadByte",
@@ -243,7 +245,6 @@
       ]
     }
   ],
-  "area": "标准库与 I/O",
   "decision_scope": "仅 Facebook BS128 W1 关 GIL · 同类无缓冲管道",
   "reason": "W1 的六对复测全部提速，W4 只有一半提速。其他输入方式不能沿用该结论。",
   "coverage_reason": "卡 7 三套入口中只有 Facebook 使用该管道，W1、W4 各初筛两对再复测六对。CPU 短测仅 W1，按整组 50 行写读计时。",

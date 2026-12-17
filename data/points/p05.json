@@ -1,6 +1,9 @@
 {
   "id": "p05",
-  "group": "字典访问",
+  "area": "多线程优化",
+  "group": "共享容器访问",
+  "subsystem": "对象模型与容器",
+  "classification_note": "持锁读到其他线程拥有的值时保留共享标记，让后续读取可以尝试避开持锁回退。",
   "title": "字典值迭代保留共享标记",
   "mechanism": "仅值迭代在持锁回退时用 _Py_NewRefWithLock，使跨线程值后续可尝试无锁取引用。",
   "source": "Objects/dictobject.c · dictiter_iternextitem_lock_held",
@@ -87,7 +90,6 @@
       ]
     }
   ],
-  "area": "对象模型与容器",
   "decision_scope": "单项不启用，仅随组合评估",
   "reason": "W4 共享字典短测省时 55.96%，但真实模型两档吞吐中位数都下降，不能单独启用。",
   "coverage_reason": "以 W1 对照 W4 核查共享字典竞争。其他模型诊断片段未见同类持锁回退，未做独立吞吐对照。",

@@ -1,6 +1,8 @@
 {
   "id": "p09",
-  "group": "切片指令",
+  "area": "通用优化",
+  "group": "容器与切片",
+  "subsystem": "解释执行与调用",
   "title": "转移切片引用并简化元组 GC 检查",
   "mechanism": "两参数切片直接交出起止值的所有权，同时缩短下标元组的 GC 跟踪检查。",
   "source": "Python/bytecodes.c · BUILD_SLICE，Objects/tupleobject.c · _PyTuple_FromStackRefStealOnSuccess",
@@ -83,7 +85,6 @@
       ]
     }
   ],
-  "area": "解释执行与调用",
   "decision_scope": "",
   "reason": "两模型均未稳定提速。二维下标耗时增 1.60%，四维增 8.53%。四维的切片是常量，不能把回退归给动态切片。",
   "coverage_reason": "动态切片见于 RecSDK 串行和 HSTU 单 rank，Facebook 诊断计数为零。下标短测脚本仅配置 W1。",
