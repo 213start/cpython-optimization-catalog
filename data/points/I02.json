@@ -1,0 +1,3300 @@
+{
+  "id": "I02",
+  "area": "对象模型与容器",
+  "group": "类型判断",
+  "family": "原生整数的 isinstance 检查",
+  "rank": 3410,
+  "title": "精确 int 的 isinstance 快速判断",
+  "mechanism": "通用运行路径优化。完全匹配已处理，实例恰为 int 且目标元类恰为 type 时，直接判断目标是否为 object，跳过通用继承查询及失败后的 __class__ 读取。",
+  "source": "Objects/abstract.c · object_recursive_isinstance · PyLong_CheckExact",
+  "aliases": [
+    "exact-int-1216",
+    "PyObject_IsInstance",
+    "i02.patch",
+    "通用运行时优化"
+  ],
+  "related": "整数子类、bool 与自定义元类沿用原协议。未改动锁、线程调度或跨线程引用计数。",
+  "links": [],
+  "decision": "采用",
+  "decision_scope": "仅限卡 10 Facebook BS128、关 GIL、W8 的固定输入推理，按绝对吞吐选用。",
+  "conclusion": "卡 10 W8 四对 189,349 → 194,721 样本/s，配对中位数 +3.00%（4/4）。主矩阵同工况另一次 +1.68%。",
+  "reason": "同轮 W1 两对 +7.21%，W8 相对各自 W1 的扩展效率从 36.44% 降至 34.96%。主矩阵 Facebook 关 GIL 的 W8 与 W16 仅 5/10 提速，中位数 +0.07%。无扩展性改善依据。",
+  "coverage_reason": "三模型主测 160 格，每格一次。严格纳入 Facebook 50、RecSDK 50、HSTU 27 格。另有 Facebook 6 对和 RecSDK 2 对。33 格训练终态差异单列。",
+  "coverage_basis": "i02",
+  "cpu_widths": [
+    "W1",
+    "W8"
+  ],
+  "identity": {
+    "patch": "i02.patch",
+    "sha256": "160d989e7d25968fa4857261b88e7b1071c7fc07c67724cf2ac495ba58f7da09",
+    "commit": "667a39e7e3fce42e6f620647094c2fe70671789b"
+  },
+  "notes": [
+    "主矩阵严格工况内，Facebook 吞吐变化中位数 +3.14%（40/50），RecSDK +0.39%（31/50），HSTU −0.78%（11/27）。主测与复测分开统计。同一型号不同卡或不同并发不视为重复配对。",
+    "主测顺序中 so、sc、mp 分别为原版线程、I02 线程和原版进程。AB/BA 仅表示两个线程版本的先后。进程只作参照。运行期间可能有其他板上的并行任务。",
+    "推理 P99 按派发至同步回执计算。HSTU 的 W 为同卡独立训练副本数，P99 为相邻设备完成事件间隔。动态序列与固定长度 32 分开列出。",
+    "主矩阵关 GIL、BS128 时，Facebook W1 在卡 12 单次 −0.41%。RecSDK W8 卡 12 主测 −7.46%，两次复测 −0.57%、+4.35%。未据单对数据扩大采用范围。"
+  ],
+  "rows": [
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W1",
+      "card": "10",
+      "stage": "单路核对",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/derived/final/pairs.csv#pair=u1,u2",
+      "note": "独立试验 · 固定输入",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 65908.07305871436,
+          "b": 69292.44567204658,
+          "la": 2.1035399999999997,
+          "lb": 2.0728209,
+          "ref": "I02 · u1a → u1b",
+          "cpu": -5.325891382991832,
+          "p95": -3.4143207773993156
+        },
+        {
+          "order": "BA",
+          "a": 63994.4086933418,
+          "b": 69941.03676594325,
+          "la": 2.2336536000000002,
+          "lb": 1.9278007,
+          "ref": "I02 · u2a → u2b",
+          "cpu": -8.257558851540603,
+          "p95": -9.000715733137499
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W8",
+      "card": "10",
+      "stage": "初筛",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/derived/final/pairs.csv#pair=f1,f2",
+      "note": "独立试验 · 固定输入",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 188508.30661039645,
+          "b": 193909.79538942178,
+          "la": 8.907824549999999,
+          "lb": 8.572623049999999,
+          "ref": "I02 · f1a → f1b",
+          "cpu": -1.9174026822532664,
+          "p95": -4.046924871902258
+        },
+        {
+          "order": "BA",
+          "a": 190812.3881615129,
+          "b": 199770.75584027544,
+          "la": 8.8150484,
+          "lb": 5.912459999999999,
+          "ref": "I02 · f2a → f2b",
+          "cpu": -3.616754678560552,
+          "p95": -6.071619371778336
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W8",
+      "card": "10",
+      "stage": "独立复验",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/derived/final/pairs.csv#pair=r1,r2",
+      "note": "独立试验 · 固定输入",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 189100.4060757336,
+          "b": 191770.70721671268,
+          "la": 8.8855205,
+          "lb": 8.89949855,
+          "ref": "I02 · r1a → r1b",
+          "cpu": -5.371426431090709,
+          "p95": 0.05815748497137729
+        },
+        {
+          "order": "AB",
+          "a": 189598.42545060022,
+          "b": 195532.19972946268,
+          "la": 8.84822155,
+          "lb": 8.12485795,
+          "ref": "I02 · r2a → r2b",
+          "cpu": -2.3514322149417843,
+          "p95": -7.134391234623127
+        }
+      ],
+      "recommended": true
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS8 · 关 GIL",
+      "w": "W1",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F8w1g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 4056.0636470436875,
+          "b": 4258.086070879707,
+          "la": 2.1058803,
+          "lb": 2.19595879,
+          "ref": "I02 · F8w1g0so → F8w1g0sc",
+          "note": "原版进程参照 F8w1g0mp 4,241.35 样本/s，三臂 HBM（原版线程 / I02 / 进程）3273 / 3273 / 3273 MiB",
+          "cpu": -4.602609139901537,
+          "p95": -4.475878127567057
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS16 · 关 GIL",
+      "w": "W1",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F16w1g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 8354.136999083355,
+          "b": 8902.02454037545,
+          "la": 2.07574,
+          "lb": 2.05082031,
+          "ref": "I02 · F16w1g0so → F16w1g0sc",
+          "note": "原版进程参照 F16w1g0mp 8,503.79 样本/s，三臂 HBM（原版线程 / I02 / 进程）3264 / 3264 / 3263 MiB",
+          "cpu": -6.452448677345279,
+          "p95": -5.226034982694305
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS32 · 关 GIL",
+      "w": "W1",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F32w1g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 16923.42971743932,
+          "b": 16907.224454642237,
+          "la": 2.0459733,
+          "lb": 1.9841224,
+          "ref": "I02 · F32w1g0so → F32w1g0sc",
+          "note": "原版进程参照 F32w1g0mp 16,409.17 样本/s，三臂 HBM（原版线程 / I02 / 进程）3264 / 3264 / 3264 MiB",
+          "cpu": -0.09518395099950006,
+          "p95": 0.699396118310025
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS64 · 关 GIL",
+      "w": "W1",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F64w1g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 33571.75102797757,
+          "b": 36501.49822288479,
+          "la": 2.0723509900000003,
+          "lb": 2.0496384,
+          "ref": "I02 · F64w1g0so → F64w1g0sc",
+          "note": "原版进程参照 F64w1g0mp 34,181.00 样本/s，三臂 HBM（原版线程 / I02 / 进程）3274 / 3273 / 3274 MiB",
+          "cpu": -8.545117257852763,
+          "p95": -9.150685574743832
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W1",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F128w1g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 66405.33617458353,
+          "b": 66131.60127963466,
+          "la": 2.38038359,
+          "lb": 3.2702332899999997,
+          "ref": "I02 · F128w1so → F128w1sc",
+          "note": "原版进程参照 F128w1mp 70,377.95 样本/s，三臂 HBM（原版线程 / I02 / 进程）3270 / 3270 / 3270 MiB",
+          "cpu": 0.11979486496318525,
+          "p95": 0.6475609189268816
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS8 · 关 GIL",
+      "w": "W2",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F8w2g0",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 6571.243607815668,
+          "b": 6836.695568604128,
+          "la": 2.7488988,
+          "lb": 2.6688478000000004,
+          "ref": "I02 · F8w2g0so → F8w2g0sc",
+          "note": "原版进程参照 F8w2g0mp 8,482.15 样本/s，三臂 HBM（原版线程 / I02 / 进程）3293 / 3293 / 3380 MiB",
+          "cpu": -3.880054415454859,
+          "p95": -2.6883227041498925
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS16 · 关 GIL",
+      "w": "W2",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F16w2g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 13095.034239372262,
+          "b": 13017.696866973227,
+          "la": 2.8254448,
+          "lb": 2.56271303,
+          "ref": "I02 · F16w2g0so → F16w2g0sc",
+          "note": "原版进程参照 F16w2g0mp 15,986.02 样本/s，三臂 HBM（原版线程 / I02 / 进程）3290 / 3290 / 3377 MiB",
+          "cpu": -7.265767031030723,
+          "p95": -8.441266720270646
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS32 · 关 GIL",
+      "w": "W2",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F32w2g0",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 27537.700243458305,
+          "b": 27319.85854422248,
+          "la": 2.68613877,
+          "lb": 2.6928279299999995,
+          "ref": "I02 · F32w2g0so → F32w2g0sc",
+          "note": "原版进程参照 F32w2g0mp 33,477.30 样本/s，三臂 HBM（原版线程 / I02 / 进程）3284 / 3284 / 3371 MiB",
+          "cpu": 1.4117867192369182,
+          "p95": 0.7484636610711748
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS64 · 关 GIL",
+      "w": "W2",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F64w2g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 53192.48835024005,
+          "b": 52983.03798996089,
+          "la": 3.8620166,
+          "lb": 2.9052072999999994,
+          "ref": "I02 · F64w2g0so → F64w2g0sc",
+          "note": "原版进程参照 F64w2g0mp 68,512.70 样本/s，三臂 HBM（原版线程 / I02 / 进程）3288 / 3288 / 3375 MiB",
+          "cpu": -0.025638230785929306,
+          "p95": -0.9229240521252624
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W2",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F128w2g0",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 104555.8168141684,
+          "b": 108349.67514498255,
+          "la": 4.2842211699999995,
+          "lb": 3.5332538,
+          "ref": "I02 · F128w2so → F128w2sc",
+          "note": "原版进程参照 F128w2mp 127,791.06 样本/s，三臂 HBM（原版线程 / I02 / 进程）3288 / 3288 / 3375 MiB",
+          "cpu": -3.6187517251112022,
+          "p95": -5.0625580496608364
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS8 · 关 GIL",
+      "w": "W4",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F8w4g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 9816.760901997382,
+          "b": 10569.236165368136,
+          "la": 3.60915067,
+          "lb": 3.4985777,
+          "ref": "I02 · F8w4g0so → F8w4g0sc",
+          "note": "原版进程参照 F8w4g0mp 16,382.97 样本/s，三臂 HBM（原版线程 / I02 / 进程）3333 / 3333 / 3593 MiB",
+          "cpu": -9.094502883545575,
+          "p95": -5.481748870767067
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS16 · 关 GIL",
+      "w": "W4",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F16w4g0",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 20287.004878155112,
+          "b": 21055.708257425806,
+          "la": 3.78761573,
+          "lb": 3.4272279,
+          "ref": "I02 · F16w4g0so → F16w4g0sc",
+          "note": "原版进程参照 F16w4g0mp 32,806.35 样本/s，三臂 HBM（原版线程 / I02 / 进程）3333 / 3334 / 3594 MiB",
+          "cpu": -5.104147178832097,
+          "p95": -3.530850046415279
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS32 · 关 GIL",
+      "w": "W4",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F32w4g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 40416.06334768651,
+          "b": 41498.88324843602,
+          "la": 3.7098069,
+          "lb": 3.5111325,
+          "ref": "I02 · F32w4g0so → F32w4g0sc",
+          "note": "原版进程参照 F32w4g0mp 66,534.96 样本/s，三臂 HBM（原版线程 / I02 / 进程）3325 / 3325 / 3585 MiB",
+          "cpu": -1.006229105452927,
+          "p95": -2.199822018677966
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS64 · 关 GIL",
+      "w": "W4",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F64w4g0",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 80298.1780660947,
+          "b": 83275.99506758845,
+          "la": 3.5858058,
+          "lb": 3.45393053,
+          "ref": "I02 · F64w4g0so → F64w4g0sc",
+          "note": "原版进程参照 F64w4g0mp 129,896.86 样本/s，三臂 HBM（原版线程 / I02 / 进程）3324 / 3324 / 3585 MiB",
+          "cpu": -4.608183145911548,
+          "p95": -2.9653833883652614
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W4",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F128w4g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 160735.22595241314,
+          "b": 165810.58376373714,
+          "la": 5.446999000000001,
+          "lb": 5.0081018,
+          "ref": "I02 · F128w4so → F128w4sc",
+          "note": "原版进程参照 F128w4mp 267,226.69 样本/s，三臂 HBM（原版线程 / I02 / 进程）3330 / 3330 / 3590 MiB",
+          "cpu": -4.985688275239575,
+          "p95": -0.6088028483956509
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS8 · 关 GIL",
+      "w": "W8",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F8w8g0",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 11682.103720720776,
+          "b": 11966.767491304501,
+          "la": 9.739367,
+          "lb": 8.9588915,
+          "ref": "I02 · F8w8g0so → F8w8g0sc",
+          "note": "原版进程参照 F8w8g0mp 29,024.91 样本/s，三臂 HBM（原版线程 / I02 / 进程）3410 / 3410 / 4018 MiB",
+          "cpu": -2.2457592474866117,
+          "p95": -8.951725123229826
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS16 · 关 GIL",
+      "w": "W8",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F16w8g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 24061.137333451203,
+          "b": 23961.288264245934,
+          "la": 8.661857,
+          "lb": 8.677018499999999,
+          "ref": "I02 · F16w8g0so → F16w8g0sc",
+          "note": "原版进程参照 F16w8g0mp 59,600.82 样本/s，三臂 HBM（原版线程 / I02 / 进程）3414 / 3413 / 4021 MiB",
+          "cpu": -2.4663885806546104,
+          "p95": -1.9842023781993512
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS32 · 关 GIL",
+      "w": "W8",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F32w8g0",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 46851.10700941997,
+          "b": 46935.924163360054,
+          "la": 8.837499049999998,
+          "lb": 8.90946,
+          "ref": "I02 · F32w8g0so → F32w8g0sc",
+          "note": "原版进程参照 F32w8g0mp 118,902.35 样本/s，三臂 HBM（原版线程 / I02 / 进程）3405 / 3404 / 4012 MiB",
+          "cpu": -3.6723693978930605,
+          "p95": 1.1830391037804588
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS64 · 关 GIL",
+      "w": "W8",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F64w8g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 94673.62141332803,
+          "b": 94642.47826836944,
+          "la": 8.9621815,
+          "lb": 8.783888000000001,
+          "ref": "I02 · F64w8g0so → F64w8g0sc",
+          "note": "原版进程参照 F64w8g0mp 229,567.27 样本/s，三臂 HBM（原版线程 / I02 / 进程）3410 / 3410 / 4018 MiB",
+          "cpu": -2.7221627910218205,
+          "p95": -4.050058172304139
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W8",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F128w8g0",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 190425.13149939387,
+          "b": 193626.87785991578,
+          "la": 8.790367,
+          "lb": 8.621883,
+          "ref": "I02 · F128w8so → F128w8sc",
+          "note": "原版进程参照 F128w8mp 470,622.48 样本/s，三臂 HBM（原版线程 / I02 / 进程）3414 / 3413 / 4022 MiB",
+          "cpu": -3.1648389758759277,
+          "p95": -3.836981357967517
+        }
+      ],
+      "recommended": true
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS8 · 关 GIL",
+      "w": "W16",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F8w16g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 12339.776348270425,
+          "b": 12278.957304284782,
+          "la": 15.887876489999998,
+          "lb": 15.87657019,
+          "ref": "I02 · F8w16g0so → F8w16g0sc",
+          "note": "原版进程参照 F8w16g0mp 38,522.57 样本/s，三臂 HBM（原版线程 / I02 / 进程）3568 / 3569 / 4867 MiB",
+          "cpu": 0.8599389089738452,
+          "p95": 0.23899463199112958
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS16 · 关 GIL",
+      "w": "W16",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F16w16g0",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 24884.18998147255,
+          "b": 25056.406549489824,
+          "la": 15.903238890000003,
+          "lb": 15.76567531,
+          "ref": "I02 · F16w16g0so → F16w16g0sc",
+          "note": "原版进程参照 F16w16g0mp 76,277.53 样本/s，三臂 HBM（原版线程 / I02 / 进程）3563 / 3572 / 4867 MiB",
+          "cpu": -3.4365951603219758,
+          "p95": -0.807467932626238
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS32 · 关 GIL",
+      "w": "W16",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F32w16g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 48623.890383132384,
+          "b": 48360.70481602282,
+          "la": 17.0732493,
+          "lb": 16.80021549,
+          "ref": "I02 · F32w16g0so → F32w16g0sc",
+          "note": "原版进程参照 F32w16g0mp 152,372.01 样本/s，三臂 HBM（原版线程 / I02 / 进程）3568 / 3568 / 4871 MiB",
+          "cpu": -4.456645299151829,
+          "p95": -0.5111153456994644
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS64 · 关 GIL",
+      "w": "W16",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F64w16g0",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 100251.22070466919,
+          "b": 99982.3330634731,
+          "la": 16.158789199999998,
+          "lb": 16.101686400000002,
+          "ref": "I02 · F64w16g0so → F64w16g0sc",
+          "note": "原版进程参照 F64w16g0mp 317,381.56 样本/s，三臂 HBM（原版线程 / I02 / 进程）3570 / 3570 / 4873 MiB",
+          "cpu": -0.8693456282043655,
+          "p95": 0.5202465035555326
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 关 GIL",
+      "w": "W16",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F128w16g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 193932.92378686843,
+          "b": 203984.73075516394,
+          "la": 22.57513301,
+          "lb": 15.5651622,
+          "ref": "I02 · F128w16so → F128w16sc",
+          "note": "原版进程参照 F128w16mp 637,092.82 样本/s，三臂 HBM（原版线程 / I02 / 进程）3571 / 3571 / 4874 MiB",
+          "cpu": -7.10142101632737,
+          "p95": -5.27477527666107
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS8 · 开 GIL",
+      "w": "W1",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F8w1g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 4044.9601016066563,
+          "b": 4197.518862029223,
+          "la": 2.6212792,
+          "lb": 2.0223115000000003,
+          "ref": "I02 · F8w1g1so → F8w1g1sc",
+          "note": "原版进程参照 F8w1g1mp 4,026.73 样本/s，三臂 HBM（原版线程 / I02 / 进程）3270 / 3270 / 3270 MiB",
+          "cpu": -3.841925739050145,
+          "p95": -4.238937045874803
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS16 · 开 GIL",
+      "w": "W1",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F16w1g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 7813.574257864535,
+          "b": 8303.134122574595,
+          "la": 2.78967799,
+          "lb": 2.932957,
+          "ref": "I02 · F16w1g1so → F16w1g1sc",
+          "note": "原版进程参照 F16w1g1mp 8,129.97 样本/s，三臂 HBM（原版线程 / I02 / 进程）3270 / 3270 / 3270 MiB",
+          "cpu": -6.0262941645184975,
+          "p95": -5.390139879807232
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS32 · 开 GIL",
+      "w": "W1",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F32w1g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 15957.897218112661,
+          "b": 17162.586688767147,
+          "la": 2.166386,
+          "lb": 2.0793495,
+          "ref": "I02 · F32w1g1so → F32w1g1sc",
+          "note": "原版进程参照 F32w1g1mp 16,675.04 样本/s，三臂 HBM（原版线程 / I02 / 进程）3274 / 3273 / 3274 MiB",
+          "cpu": -7.263234364566207,
+          "p95": -8.027876498794962
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS64 · 开 GIL",
+      "w": "W1",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F64w1g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 32751.82799336,
+          "b": 33957.981486978264,
+          "la": 2.1680239,
+          "lb": 2.304964,
+          "ref": "I02 · F64w1g1so → F64w1g1sc",
+          "note": "原版进程参照 F64w1g1mp 33,268.93 样本/s，三臂 HBM（原版线程 / I02 / 进程）3264 / 3264 / 3264 MiB",
+          "cpu": -3.8734335943412246,
+          "p95": -3.9765370326192095
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 开 GIL",
+      "w": "W1",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F128w1g1",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 65145.15410991683,
+          "b": 67103.28402851864,
+          "la": 3.1891973,
+          "lb": 2.17346409,
+          "ref": "I02 · F128w1g1so → F128w1g1sc",
+          "note": "原版进程参照 F128w1g1mp 64,430.65 样本/s，三臂 HBM（原版线程 / I02 / 进程）3270 / 3270 / 3270 MiB",
+          "cpu": -2.8394417017729046,
+          "p95": -3.4961977115661735
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS8 · 开 GIL",
+      "w": "W2",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F8w2g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 3732.8086740974322,
+          "b": 3897.6782353468857,
+          "la": 4.8712381,
+          "lb": 4.6345859,
+          "ref": "I02 · F8w2g1so → F8w2g1sc",
+          "note": "原版进程参照 F8w2g1mp 7,970.20 样本/s，三臂 HBM（原版线程 / I02 / 进程）3284 / 3284 / 3371 MiB",
+          "cpu": -2.463913199517642,
+          "p95": -4.163362990103369
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS16 · 开 GIL",
+      "w": "W2",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F16w2g1",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 7352.089897648428,
+          "b": 7583.792270634137,
+          "la": 4.86515337,
+          "lb": 4.6628954,
+          "ref": "I02 · F16w2g1so → F16w2g1sc",
+          "note": "原版进程参照 F16w2g1mp 16,588.65 样本/s，三臂 HBM（原版线程 / I02 / 进程）3284 / 3284 / 3370 MiB",
+          "cpu": -4.28486743160329,
+          "p95": -4.748215624144548
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS32 · 开 GIL",
+      "w": "W2",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F32w2g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 15242.961595807834,
+          "b": 15638.858244017987,
+          "la": 5.8715758000000005,
+          "lb": 7.158484099999999,
+          "ref": "I02 · F32w2g1so → F32w2g1sc",
+          "note": "原版进程参照 F32w2g1mp 32,431.48 样本/s，三臂 HBM（原版线程 / I02 / 进程）3288 / 3287 / 3374 MiB",
+          "cpu": -1.0214949760872338,
+          "p95": -2.9710455214438825
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS64 · 开 GIL",
+      "w": "W2",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F64w2g1",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 30816.10650275991,
+          "b": 31392.22310806066,
+          "la": 4.7095182,
+          "lb": 5.1132622,
+          "ref": "I02 · F64w2g1so → F64w2g1sc",
+          "note": "原版进程参照 F64w2g1mp 65,641.54 样本/s，三臂 HBM（原版线程 / I02 / 进程）3290 / 3290 / 3377 MiB",
+          "cpu": -1.776178240010129,
+          "p95": -0.6456986372609719
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 开 GIL",
+      "w": "W2",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F128w2g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 60465.959886939076,
+          "b": 61952.11442760797,
+          "la": 4.814792639999999,
+          "lb": 4.7158618,
+          "ref": "I02 · F128w2g1so → F128w2g1sc",
+          "note": "原版进程参照 F128w2g1mp 131,853.74 样本/s，三臂 HBM（原版线程 / I02 / 进程）3292 / 3291 / 3378 MiB",
+          "cpu": -1.0494241952346273,
+          "p95": -2.52190342674965
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS8 · 开 GIL",
+      "w": "W4",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F8w4g1",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 2869.9892017789193,
+          "b": 3013.8957402997266,
+          "la": 13.11885943,
+          "lb": 12.5329134,
+          "ref": "I02 · F8w4g1so → F8w4g1sc",
+          "note": "原版进程参照 F8w4g1mp 16,340.85 样本/s，三臂 HBM（原版线程 / I02 / 进程）3325 / 3326 / 3585 MiB",
+          "cpu": -3.1931625944600195,
+          "p95": -4.422396980641108
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS16 · 开 GIL",
+      "w": "W4",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F16w4g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 5744.509096677301,
+          "b": 6019.255163948538,
+          "la": 13.2363214,
+          "lb": 12.565874800000001,
+          "ref": "I02 · F16w4g1so_r1 → F16w4g1sc_r1",
+          "note": "原版进程参照 F16w4g1mp_r1 32,432.30 样本/s，三臂 HBM（原版线程 / I02 / 进程）3333 / 3333 / 3593 MiB",
+          "cpu": -2.2786879992911735,
+          "p95": -4.222849394829009
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS32 · 开 GIL",
+      "w": "W4",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F32w4g1",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 11186.642805173145,
+          "b": 11617.506065009491,
+          "la": 17.82482693,
+          "lb": 14.6604206,
+          "ref": "I02 · F32w4g1so → F32w4g1sc",
+          "note": "原版进程参照 F32w4g1mp 63,367.81 样本/s，三臂 HBM（原版线程 / I02 / 进程）3330 / 3330 / 3591 MiB",
+          "cpu": -2.1624947712395426,
+          "p95": -4.468351249908187
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS64 · 开 GIL",
+      "w": "W4",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F64w4g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 22248.34090851424,
+          "b": 23108.43846381189,
+          "la": 16.59019883,
+          "lb": 16.57455043,
+          "ref": "I02 · F64w4g1so → F64w4g1sc",
+          "note": "原版进程参照 F64w4g1mp 128,532.20 样本/s，三臂 HBM（原版线程 / I02 / 进程）3330 / 3330 / 3590 MiB",
+          "cpu": -1.6241837351871902,
+          "p95": -3.9954467397322113
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 开 GIL",
+      "w": "W4",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F128w4g1",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 47392.472563872136,
+          "b": 48212.047731043116,
+          "la": 12.70162397,
+          "lb": 12.70941663,
+          "ref": "I02 · F128w4g1so → F128w4g1sc",
+          "note": "原版进程参照 F128w4g1mp 260,388.69 样本/s，三臂 HBM（原版线程 / I02 / 进程）3333 / 3333 / 3593 MiB",
+          "cpu": 0.14305446891544893,
+          "p95": -1.5230145793053484
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS8 · 开 GIL",
+      "w": "W8",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F8w8g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 2433.2895989983967,
+          "b": 2509.4047390694245,
+          "la": 35.9341515,
+          "lb": 34.637061200000005,
+          "ref": "I02 · F8w8g1so → F8w8g1sc",
+          "note": "原版进程参照 F8w8g1mp 28,982.34 样本/s，三臂 HBM（原版线程 / I02 / 进程）3410 / 3410 / 4018 MiB",
+          "cpu": -1.9388771608543798,
+          "p95": -2.6667623975201615
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS16 · 开 GIL",
+      "w": "W8",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F16w8g1",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 4808.314701472224,
+          "b": 4998.767961349983,
+          "la": 32.55498755000001,
+          "lb": 29.37906895,
+          "ref": "I02 · F16w8g1so → F16w8g1sc",
+          "note": "原版进程参照 F16w8g1mp 58,787.63 样本/s，三臂 HBM（原版线程 / I02 / 进程）3405 / 3405 / 4012 MiB",
+          "cpu": -2.0282286876839417,
+          "p95": -7.153651071630329
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS32 · 开 GIL",
+      "w": "W8",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F32w8g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 9605.978168372514,
+          "b": 9703.198238183588,
+          "la": 36.57539475,
+          "lb": 38.02973445,
+          "ref": "I02 · F32w8g1so → F32w8g1sc",
+          "note": "原版进程参照 F32w8g1mp 119,262.25 样本/s，三臂 HBM（原版线程 / I02 / 进程）3411 / 3410 / 4018 MiB",
+          "cpu": 0.7072090186936109,
+          "p95": 1.1641252643724398
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS64 · 开 GIL",
+      "w": "W8",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F64w8g1",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 19617.122760928327,
+          "b": 20431.20082131555,
+          "la": 35.044244000000006,
+          "lb": 34.3088987,
+          "ref": "I02 · F64w8g1so → F64w8g1sc",
+          "note": "原版进程参照 F64w8g1mp 220,447.98 样本/s，三臂 HBM（原版线程 / I02 / 进程）3410 / 3410 / 4018 MiB",
+          "cpu": -1.602018141624495,
+          "p95": -3.8746186136612293
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 开 GIL",
+      "w": "W8",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F128w8g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 38557.98391730624,
+          "b": 40193.631100866805,
+          "la": 33.901289649999995,
+          "lb": 31.036566000000004,
+          "ref": "I02 · F128w8g1so → F128w8g1sc",
+          "note": "原版进程参照 F128w8g1mp 475,079.46 样本/s，三臂 HBM（原版线程 / I02 / 进程）3414 / 3414 / 4022 MiB",
+          "cpu": -1.7901788511555328,
+          "p95": -5.84246437697733
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS8 · 开 GIL",
+      "w": "W16",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F8w16g1",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 2411.2556942219458,
+          "b": 2469.038764595352,
+          "la": 66.28543869,
+          "lb": 65.7005675,
+          "ref": "I02 · F8w16g1so → F8w16g1sc",
+          "note": "原版进程参照 F8w16g1mp 35,114.67 样本/s，三臂 HBM（原版线程 / I02 / 进程）3567 / 3569 / 4871 MiB",
+          "cpu": -1.3754876164665197,
+          "p95": -1.4122189155752696
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS16 · 开 GIL",
+      "w": "W16",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F16w16g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 4815.602281460517,
+          "b": 4921.670358049335,
+          "la": 66.59958151,
+          "lb": 65.49752311,
+          "ref": "I02 · F16w16g1so → F16w16g1sc",
+          "note": "原版进程参照 F16w16g1mp 77,945.63 样本/s，三臂 HBM（原版线程 / I02 / 进程）3567 / 3567 / 4870 MiB",
+          "cpu": -1.6102991170961145,
+          "p95": -2.3304954531284006
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS32 · 开 GIL",
+      "w": "W16",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F32w16g1",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 9839.797943262953,
+          "b": 9878.670033170914,
+          "la": 59.804215430000006,
+          "lb": 60.565779709999994,
+          "ref": "I02 · F32w16g1so → F32w16g1sc",
+          "note": "原版进程参照 F32w16g1mp 153,541.02 样本/s，三臂 HBM（原版线程 / I02 / 进程）3571 / 3571 / 4872 MiB",
+          "cpu": 0.7391452406156018,
+          "p95": 0.5937357490785722
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS64 · 开 GIL",
+      "w": "W16",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F64w16g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 19383.68252623964,
+          "b": 20175.303766960074,
+          "la": 60.9741951,
+          "lb": 58.2473085,
+          "ref": "I02 · F64w16g1so → F64w16g1sc",
+          "note": "原版进程参照 F64w16g1mp 316,453.63 样本/s，三臂 HBM（原版线程 / I02 / 进程）3563 / 3563 / 4866 MiB",
+          "cpu": -2.4239151250387114,
+          "p95": -4.1953224250971255
+        }
+      ]
+    },
+    {
+      "model": "Facebook",
+      "scene": "BS128 · 开 GIL",
+      "w": "W16",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=F128w16g1",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 38805.0450739791,
+          "b": 40563.38295127748,
+          "la": 61.531704600000005,
+          "lb": 58.9743163,
+          "ref": "I02 · F128w16g1so → F128w16g1sc",
+          "note": "原版进程参照 F128w16g1mp 573,955.27 样本/s，三臂 HBM（原版线程 / I02 / 进程）3564 / 3565 / 4866 MiB",
+          "cpu": -1.9068008875364195,
+          "p95": -4.485746414081337
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS8 · 关 GIL",
+      "w": "W1",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R8w1g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 1940.4379955855334,
+          "b": 2008.611537191059,
+          "la": 4.50537221,
+          "lb": 4.618610439999999,
+          "ref": "I02 · R8w1g0so → R8w1g0sc",
+          "note": "原版进程参照 R8w1g0mp 2,002.32 样本/s，三臂 HBM（原版线程 / I02 / 进程）4287 / 4287 / 4287 MiB",
+          "cpu": -5.045407289067461,
+          "p95": -3.3393459152146754
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS16 · 关 GIL",
+      "w": "W1",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R16w1g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 3758.769545951454,
+          "b": 3735.4385139497103,
+          "la": 4.48391594,
+          "lb": 4.61957691,
+          "ref": "I02 · R16w1g0so → R16w1g0sc",
+          "note": "原版进程参照 R16w1g0mp 3,857.43 样本/s，三臂 HBM（原版线程 / I02 / 进程）4359 / 4360 / 4359 MiB",
+          "cpu": 0.3617027541586104,
+          "p95": 0.8029069066372463
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS32 · 关 GIL",
+      "w": "W1",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R32w1g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 7088.679409456113,
+          "b": 7161.609988460378,
+          "la": 4.97920555,
+          "lb": 5.7963851,
+          "ref": "I02 · R32w1g0so → R32w1g0sc",
+          "note": "原版进程参照 R32w1g0mp 7,301.36 样本/s，三臂 HBM（原版线程 / I02 / 进程）4388 / 4388 / 4388 MiB",
+          "cpu": -0.3860890431187425,
+          "p95": 0.17581733753084805
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS64 · 关 GIL",
+      "w": "W1",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R64w1g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 13130.877898199957,
+          "b": 12918.101887918385,
+          "la": 5.570817810000001,
+          "lb": 6.07469584,
+          "ref": "I02 · R64w1g0so → R64w1g0sc",
+          "note": "原版进程参照 R64w1g0mp 13,344.02 样本/s，三臂 HBM（原版线程 / I02 / 进程）4510 / 4510 / 4509 MiB",
+          "cpu": 2.5346291030636348,
+          "p95": 1.3337184008231695
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS128 · 关 GIL",
+      "w": "W1",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R128w1g0",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 19586.273086440982,
+          "b": 20918.49866262027,
+          "la": 6.620008309999999,
+          "lb": 6.196913800000001,
+          "ref": "I02 · R128w1so → R128w1sc",
+          "note": "原版进程参照 R128w1mp 19,468.93 样本/s，三臂 HBM（原版线程 / I02 / 进程）4770 / 4770 / 4770 MiB",
+          "cpu": 0.6582470347898273,
+          "p95": -6.479451806621794
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS8 · 关 GIL",
+      "w": "W2",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R8w2g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 3499.4489981538663,
+          "b": 3512.772841354641,
+          "la": 5.37086179,
+          "lb": 6.41447411,
+          "ref": "I02 · R8w2g0so → R8w2g0sc",
+          "note": "原版进程参照 R8w2g0mp 3,343.05 样本/s，三臂 HBM（原版线程 / I02 / 进程）4369 / 4369 / 5408 MiB",
+          "cpu": 0.06910120251899521,
+          "p95": 1.432743651091184
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS16 · 关 GIL",
+      "w": "W2",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R16w2g0",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 6631.44643983436,
+          "b": 6680.284944203714,
+          "la": 5.95226012,
+          "lb": 5.788909299999999,
+          "ref": "I02 · R16w2g0so → R16w2g0sc",
+          "note": "原版进程参照 R16w2g0mp 6,629.41 样本/s，三臂 HBM（原版线程 / I02 / 进程）4507 / 4507 / 5547 MiB",
+          "cpu": -2.749676016332281,
+          "p95": -4.73544953298386
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS32 · 关 GIL",
+      "w": "W2",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R32w2g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 11582.53042909091,
+          "b": 11825.013856517171,
+          "la": 5.903787799999999,
+          "lb": 5.834907909999999,
+          "ref": "I02 · R32w2g0so → R32w2g0sc",
+          "note": "原版进程参照 R32w2g0mp 11,897.98 样本/s，三臂 HBM（原版线程 / I02 / 进程）4574 / 4574 / 5613 MiB",
+          "cpu": -1.7664702055111725,
+          "p95": -3.110287773701126
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS64 · 关 GIL",
+      "w": "W2",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R64w2g0",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 18873.911015227215,
+          "b": 18261.5539530841,
+          "la": 7.54875231,
+          "lb": 7.61048861,
+          "ref": "I02 · R64w2g0so → R64w2g0sc",
+          "note": "原版进程参照 R64w2g0mp 18,340.53 样本/s，三臂 HBM（原版线程 / I02 / 进程）4811 / 4811 / 5850 MiB",
+          "cpu": 1.9336671884840673,
+          "p95": 3.482285392064788
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS128 · 关 GIL",
+      "w": "W2",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R128w2g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 23261.63939951636,
+          "b": 22037.173140592677,
+          "la": 12.62192301,
+          "lb": 12.7350436,
+          "ref": "I02 · R128w2so → R128w2sc",
+          "note": "原版进程参照 R128w2mp 22,512.75 样本/s，三臂 HBM（原版线程 / I02 / 进程）5343 / 5343 / 6382 MiB",
+          "cpu": 2.381566371958832,
+          "p95": 3.6960404336767727
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS8 · 关 GIL",
+      "w": "W4",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R8w4g0",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 4916.506034979998,
+          "b": 4932.474768676512,
+          "la": 9.067595200000001,
+          "lb": 9.873492500000001,
+          "ref": "I02 · R8w4g0so → R8w4g0sc",
+          "note": "原版进程参照 R8w4g0mp 4,978.11 样本/s，三臂 HBM（原版线程 / I02 / 进程）4538 / 4538 / 7654 MiB",
+          "cpu": 3.1106836793795445,
+          "p95": 1.608524333350947
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS16 · 关 GIL",
+      "w": "W4",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R16w4g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 8685.067755002277,
+          "b": 8597.289287650705,
+          "la": 9.023642610000001,
+          "lb": 9.437277210000001,
+          "ref": "I02 · R16w4g0so → R16w4g0sc",
+          "note": "原版进程参照 R16w4g0mp 8,916.48 样本/s，三臂 HBM（原版线程 / I02 / 进程）4818 / 4818 / 7935 MiB",
+          "cpu": -0.8537109526483788,
+          "p95": 0.3189939130309405
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS32 · 关 GIL",
+      "w": "W4",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R32w4g0",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 14095.4408926598,
+          "b": 14346.810358763569,
+          "la": 10.1962206,
+          "lb": 10.072879,
+          "ref": "I02 · R32w4g0so → R32w4g0sc",
+          "note": "原版进程参照 R32w4g0mp 15,663.39 样本/s，三臂 HBM（原版线程 / I02 / 进程）4949 / 4949 / 8065 MiB",
+          "cpu": -1.663714789803472,
+          "p95": -1.122567070604863
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS64 · 关 GIL",
+      "w": "W4",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R64w4g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 20887.142786372584,
+          "b": 20792.330053247784,
+          "la": 13.3076734,
+          "lb": 13.36765051,
+          "ref": "I02 · R64w4g0so → R64w4g0sc",
+          "note": "原版进程参照 R64w4g0mp 21,492.45 样本/s，三臂 HBM（原版线程 / I02 / 进程）5437 / 5437 / 8554 MiB",
+          "cpu": 0.18113659490130996,
+          "p95": 0.33143711277108245
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS128 · 关 GIL",
+      "w": "W4",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R128w4g0",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 25180.90567801538,
+          "b": 26091.896465422647,
+          "la": 22.221692200000003,
+          "lb": 21.527505499999997,
+          "ref": "I02 · R128w4so → R128w4sc",
+          "note": "原版进程参照 R128w4mp 28,349.68 样本/s，三臂 HBM（原版线程 / I02 / 进程）6493 / 6492 / 9609 MiB",
+          "cpu": -0.3360527097354793,
+          "p95": -3.618305295553814
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS8 · 关 GIL",
+      "w": "W8",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R8w8g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 5735.722351148944,
+          "b": 5835.579604070285,
+          "la": 14.7511789,
+          "lb": 13.78773101,
+          "ref": "I02 · R8w8g0so → R8w8g0sc",
+          "note": "原版进程参照 R8w8g0mp 6,020.20 样本/s，三臂 HBM（原版线程 / I02 / 进程）4868 / 4867 / 12140 MiB",
+          "cpu": 1.136182514488615,
+          "p95": -8.497730078300215
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS16 · 关 GIL",
+      "w": "W8",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R16w8g0",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 8791.775277262741,
+          "b": 8669.515956818812,
+          "la": 19.00339421,
+          "lb": 18.100278,
+          "ref": "I02 · R16w8g0so → R16w8g0sc",
+          "note": "原版进程参照 R16w8g0mp 10,448.98 样本/s，三臂 HBM（原版线程 / I02 / 进程）5434 / 5434 / 12706 MiB",
+          "cpu": 0.24129424488581463,
+          "p95": -0.965332843566391
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS32 · 关 GIL",
+      "w": "W8",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R32w8g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 15033.11582747384,
+          "b": 15394.53817809141,
+          "la": 19.533513890000002,
+          "lb": 19.19376347,
+          "ref": "I02 · R32w8g0so → R32w8g0sc",
+          "note": "原版进程参照 R32w8g0mp 15,808.47 样本/s，三臂 HBM（原版线程 / I02 / 进程）5694 / 5693 / 12966 MiB",
+          "cpu": -0.4036250710928835,
+          "p95": -1.9220889264195518
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS64 · 关 GIL",
+      "w": "W8",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R64w8g0",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 20998.765811688976,
+          "b": 20921.00988992738,
+          "la": 26.49918329,
+          "lb": 26.59839649,
+          "ref": "I02 · R64w8g0so → R64w8g0sc",
+          "note": "原版进程参照 R64w8g0mp 22,362.97 样本/s，三臂 HBM（原版线程 / I02 / 进程）6661 / 6661 / 13933 MiB",
+          "cpu": 1.0889046012736214,
+          "p95": 0.45561841565788797
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS128 · 关 GIL",
+      "w": "W8",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R128w8g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 26966.336936304077,
+          "b": 24955.23282702325,
+          "la": 41.32328441,
+          "lb": 44.504026010000004,
+          "ref": "I02 · R128w8so → R128w8sc",
+          "note": "原版进程参照 R128w8mp 28,652.03 样本/s，三臂 HBM（原版线程 / I02 / 进程）8794 / 8795 / 16067 MiB",
+          "cpu": 1.3671674025932834,
+          "p95": 7.823860048116216
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS8 · 关 GIL",
+      "w": "W16",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R8w16g0",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 6167.819171001521,
+          "b": 6228.271097540277,
+          "la": 23.228901999999998,
+          "lb": 22.77662459,
+          "ref": "I02 · R8w16g0so → R8w16g0sc",
+          "note": "原版进程参照 R8w16g0mp 6,484.09 样本/s，三臂 HBM（原版线程 / I02 / 进程）5550 / 5551 / 21129 MiB",
+          "cpu": -1.4873161044990257,
+          "p95": -0.9127439353786015
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS16 · 关 GIL",
+      "w": "W16",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R16w16g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 11193.890222331076,
+          "b": 10677.794060647007,
+          "la": 30.68433635,
+          "lb": 35.4236628,
+          "ref": "I02 · R16w16g0so → R16w16g0sc",
+          "note": "原版进程参照 R16w16g0mp 10,823.27 样本/s，三臂 HBM（原版线程 / I02 / 进程）6670 / 6670 / 22249 MiB",
+          "cpu": 1.4283087839144448,
+          "p95": 6.637136719325842
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS32 · 关 GIL",
+      "w": "W16",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R32w16g0",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 15408.611359367434,
+          "b": 15367.85235476562,
+          "la": 70.33826436,
+          "lb": 78.97669662000001,
+          "ref": "I02 · R32w16g0so → R32w16g0sc",
+          "note": "原版进程参照 R32w16g0mp 16,493.37 样本/s，三臂 HBM（原版线程 / I02 / 进程）7175 / 7177 / 22754 MiB",
+          "cpu": -1.2498670515973864,
+          "p95": 1.0704972758700526
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS64 · 关 GIL",
+      "w": "W16",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R64w16g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 21278.827967371362,
+          "b": 21345.113898469168,
+          "la": 121.6075224,
+          "lb": 120.97969361,
+          "ref": "I02 · R64w16g0so_r1 → R64w16g0sc_r1",
+          "note": "原版进程参照 R64w16g0mp_r1 22,420.93 样本/s，三臂 HBM（原版线程 / I02 / 进程）9134 / 9135 / 24714 MiB",
+          "cpu": -0.5810500184830536,
+          "p95": -0.3959521502407637
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS128 · 关 GIL",
+      "w": "W16",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R128w16g0",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 23491.93745219479,
+          "b": 25294.876999574222,
+          "la": 221.10341052,
+          "lb": 205.30782131,
+          "ref": "I02 · R128w16so → R128w16sc",
+          "note": "原版进程参照 R128w16mp 27,977.95 样本/s，三臂 HBM（原版线程 / I02 / 进程）13392 / 13394 / 28966 MiB",
+          "cpu": -1.2457297375207066,
+          "p95": -7.0789276286018605
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS8 · 开 GIL",
+      "w": "W1",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R8w1g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 1990.6055563544287,
+          "b": 1902.5516606689716,
+          "la": 4.207722810000001,
+          "lb": 4.44238031,
+          "ref": "I02 · R8w1g1so → R8w1g1sc",
+          "note": "原版进程参照 R8w1g1mp 1,975.91 样本/s，三臂 HBM（原版线程 / I02 / 进程）4280 / 4280 / 4280 MiB",
+          "cpu": 6.46505748767745,
+          "p95": 6.166312945224095
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS16 · 开 GIL",
+      "w": "W1",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R16w1g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 3690.614324898065,
+          "b": 3702.8235175895134,
+          "la": 4.6988960099999995,
+          "lb": 4.57421191,
+          "ref": "I02 · R16w1g1so → R16w1g1sc",
+          "note": "原版进程参照 R16w1g1mp 3,790.69 样本/s，三臂 HBM（原版线程 / I02 / 进程）4350 / 4350 / 4350 MiB",
+          "cpu": 0.7698423747188654,
+          "p95": 0.4100070894574648
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS32 · 开 GIL",
+      "w": "W1",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R32w1g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 7185.426624491156,
+          "b": 7147.80758196251,
+          "la": 4.71720503,
+          "lb": 5.029749,
+          "ref": "I02 · R32w1g1so → R32w1g1sc",
+          "note": "原版进程参照 R32w1g1mp 7,047.07 样本/s，三臂 HBM（原版线程 / I02 / 进程）4387 / 4388 / 4388 MiB",
+          "cpu": 0.8022543746622368,
+          "p95": 0.13550732718023983
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS64 · 开 GIL",
+      "w": "W1",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R64w1g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 13008.023761527333,
+          "b": 13044.245977773346,
+          "la": 5.2263193,
+          "lb": 5.17778931,
+          "ref": "I02 · R64w1g1so → R64w1g1sc",
+          "note": "原版进程参照 R64w1g1mp 13,194.48 样本/s，三臂 HBM（原版线程 / I02 / 进程）4513 / 4513 / 4513 MiB",
+          "cpu": -0.7531577559131031,
+          "p95": -0.4687532111363746
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS128 · 开 GIL",
+      "w": "W1",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R128w1g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 19053.310736882082,
+          "b": 19948.488605570925,
+          "la": 6.8875037,
+          "lb": 6.60985561,
+          "ref": "I02 · R128w1g1so → R128w1g1sc",
+          "note": "原版进程参照 R128w1g1mp 19,756.05 样本/s，三臂 HBM（原版线程 / I02 / 进程）4770 / 4770 / 4770 MiB",
+          "cpu": -1.3219722184182991,
+          "p95": -4.562095832647184
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS8 · 开 GIL",
+      "w": "W2",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R8w2g1",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 2556.034369930223,
+          "b": 2544.433299814443,
+          "la": 7.54456581,
+          "lb": 7.318262709999999,
+          "ref": "I02 · R8w2g1so → R8w2g1sc",
+          "note": "原版进程参照 R8w2g1mp 3,661.37 样本/s，三臂 HBM（原版线程 / I02 / 进程）4373 / 4373 / 5411 MiB",
+          "cpu": 0.2770449457110358,
+          "p95": -2.2427577989156067
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS16 · 开 GIL",
+      "w": "W2",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R16w2g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 5011.6538306371385,
+          "b": 5042.251656578331,
+          "la": 7.5313177,
+          "lb": 6.887021699999999,
+          "ref": "I02 · R16w2g1so → R16w2g1sc",
+          "note": "原版进程参照 R16w2g1mp 6,436.59 样本/s，三臂 HBM（原版线程 / I02 / 进程）4510 / 4509 / 5548 MiB",
+          "cpu": -0.6045359668915062,
+          "p95": -1.6423055527960417
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS32 · 开 GIL",
+      "w": "W2",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R32w2g1",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 10059.725027601842,
+          "b": 10007.94823136624,
+          "la": 6.8864221,
+          "lb": 6.84167601,
+          "ref": "I02 · R32w2g1so → R32w2g1sc",
+          "note": "原版进程参照 R32w2g1mp 11,746.13 样本/s，三臂 HBM（原版线程 / I02 / 进程）4567 / 4567 / 5606 MiB",
+          "cpu": 2.591922844678307,
+          "p95": -0.3282290691339229
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS64 · 开 GIL",
+      "w": "W2",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R64w2g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 17205.885704965578,
+          "b": 17878.516499843117,
+          "la": 10.898160440000002,
+          "lb": 8.376972150000002,
+          "ref": "I02 · R64w2g1so → R64w2g1sc",
+          "note": "原版进程参照 R64w2g1mp 18,284.02 样本/s，三臂 HBM（原版线程 / I02 / 进程）4815 / 4815 / 5854 MiB",
+          "cpu": -2.2317614378641992,
+          "p95": -4.393590143417558
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS128 · 开 GIL",
+      "w": "W2",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R128w2g1",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 21982.752240067384,
+          "b": 22070.971864906565,
+          "la": 13.43353161,
+          "lb": 13.6009412,
+          "ref": "I02 · R128w2g1so → R128w2g1sc",
+          "note": "原版进程参照 R128w2g1mp 23,836.15 样本/s，三臂 HBM（原版线程 / I02 / 进程）5349 / 5348 / 6387 MiB",
+          "cpu": -1.1075107314570842,
+          "p95": -1.3078457331862192
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS8 · 开 GIL",
+      "w": "W4",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R8w4g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 1796.8839076045058,
+          "b": 1819.6357421626249,
+          "la": 20.750976209999997,
+          "lb": 20.33517331,
+          "ref": "I02 · R8w4g1so → R8w4g1sc",
+          "note": "原版进程参照 R8w4g1mp 4,988.44 样本/s，三臂 HBM（原版线程 / I02 / 进程）4541 / 4541 / 7657 MiB",
+          "cpu": -1.4035600690440964,
+          "p95": -0.8518341902699289
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS16 · 开 GIL",
+      "w": "W4",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R16w4g1",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 3565.5147179628716,
+          "b": 3563.0894700821545,
+          "la": 23.411692509999998,
+          "lb": 22.77656381,
+          "ref": "I02 · R16w4g1so → R16w4g1sc",
+          "note": "原版进程参照 R16w4g1mp 8,860.62 样本/s，三臂 HBM（原版线程 / I02 / 进程）4818 / 4818 / 7934 MiB",
+          "cpu": 0.8177323842313955,
+          "p95": 0.37230279822293433
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS32 · 开 GIL",
+      "w": "W4",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R32w4g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 7300.64156768327,
+          "b": 7159.049476068232,
+          "la": 20.2399879,
+          "lb": 20.765003100000005,
+          "ref": "I02 · R32w4g1so → R32w4g1sc",
+          "note": "原版进程参照 R32w4g1mp 15,424.59 样本/s，三臂 HBM（原版线程 / I02 / 进程）4941 / 4941 / 8057 MiB",
+          "cpu": 1.1533669608325026,
+          "p95": 2.1390085706392226
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS64 · 开 GIL",
+      "w": "W4",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R64w4g1",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 14701.280127247044,
+          "b": 15214.780141835401,
+          "la": 20.611783810000002,
+          "lb": 19.9639351,
+          "ref": "I02 · R64w4g1so → R64w4g1sc",
+          "note": "原版进程参照 R64w4g1mp 21,589.68 样本/s，三臂 HBM（原版线程 / I02 / 进程）5428 / 5428 / 8545 MiB",
+          "cpu": -2.283760702843396,
+          "p95": -2.1435900367358762
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS128 · 开 GIL",
+      "w": "W4",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R128w4g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 22884.216135673418,
+          "b": 24246.64504790904,
+          "la": 30.780698200000003,
+          "lb": 30.25315701,
+          "ref": "I02 · R128w4g1so → R128w4g1sc",
+          "note": "原版进程参照 R128w4g1mp 27,314.71 样本/s，三臂 HBM（原版线程 / I02 / 进程）6498 / 6498 / 9614 MiB",
+          "cpu": -6.4641775593995865,
+          "p95": 1.3389732752084216
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS8 · 开 GIL",
+      "w": "W8",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R8w8g1",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 1722.3116779975132,
+          "b": 1754.1267840547587,
+          "la": 41.840309510000004,
+          "lb": 41.00060931,
+          "ref": "I02 · R8w8g1so → R8w8g1sc",
+          "note": "原版进程参照 R8w8g1mp 6,019.85 样本/s，三臂 HBM（原版线程 / I02 / 进程）4868 / 4868 / 12140 MiB",
+          "cpu": -1.8349379161507806,
+          "p95": -1.84560175679912
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS16 · 开 GIL",
+      "w": "W8",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R16w8g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 3455.8004146661556,
+          "b": 3494.9449725229006,
+          "la": 42.26794591,
+          "lb": 41.44554919,
+          "ref": "I02 · R16w8g1so_r1 → R16w8g1sc_r1",
+          "note": "原版进程参照 R16w8g1mp_r1 10,443.19 样本/s，三臂 HBM（原版线程 / I02 / 进程）5437 / 5437 / 12709 MiB",
+          "cpu": -1.0787644002962393,
+          "p95": -1.0308256450333841
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS32 · 开 GIL",
+      "w": "W8",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R32w8g1",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 6509.136156113099,
+          "b": 6896.461925218025,
+          "la": 48.68048142000001,
+          "lb": 44.17882323,
+          "ref": "I02 · R32w8g1so → R32w8g1sc",
+          "note": "原版进程参照 R32w8g1mp 15,947.69 样本/s，三臂 HBM（原版线程 / I02 / 进程）5685 / 5685 / 12957 MiB",
+          "cpu": -4.944337732691517,
+          "p95": -6.9788743868455905
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS64 · 开 GIL",
+      "w": "W8",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R64w8g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 13783.441762453776,
+          "b": 14001.700021740817,
+          "la": 44.68399551,
+          "lb": 41.30939301,
+          "ref": "I02 · R64w8g1so → R64w8g1sc",
+          "note": "原版进程参照 R64w8g1mp 22,262.13 样本/s，三臂 HBM（原版线程 / I02 / 进程）6661 / 6661 / 13933 MiB",
+          "cpu": -1.2770551527235718,
+          "p95": -2.3295545167377862
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS128 · 开 GIL",
+      "w": "W8",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R128w8g1",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 24579.551076812608,
+          "b": 25676.9611794151,
+          "la": 59.67356862,
+          "lb": 55.72417832,
+          "ref": "I02 · R128w8g1so → R128w8g1sc",
+          "note": "原版进程参照 R128w8g1mp 28,099.00 样本/s，三臂 HBM（原版线程 / I02 / 进程）8794 / 8794 / 16066 MiB",
+          "cpu": -1.8945422493706565,
+          "p95": -8.995772873777563
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS8 · 开 GIL",
+      "w": "W16",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R8w16g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 1702.0730850030254,
+          "b": 1743.521969356251,
+          "la": 113.50940754000001,
+          "lb": 83.92051056,
+          "ref": "I02 · R8w16g1so → R8w16g1sc",
+          "note": "原版进程参照 R8w16g1mp 6,490.46 样本/s，三臂 HBM（原版线程 / I02 / 进程）5540 / 5538 / 21123 MiB",
+          "cpu": -2.839756416919459,
+          "p95": -3.7945495100519144
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS16 · 开 GIL",
+      "w": "W16",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R16w16g1",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 3349.926412111709,
+          "b": 3284.790729481336,
+          "la": 86.00095381,
+          "lb": 93.30589371,
+          "ref": "I02 · R16w16g1so → R16w16g1sc",
+          "note": "原版进程参照 R16w16g1mp 10,825.56 样本/s，三臂 HBM（原版线程 / I02 / 进程）6659 / 6661 / 22242 MiB",
+          "cpu": 0.36632732315535765,
+          "p95": 6.039722647148005
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS32 · 开 GIL",
+      "w": "W16",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R32w16g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 6714.326953573205,
+          "b": 6747.486776153183,
+          "la": 92.33708753,
+          "lb": 92.07514671000001,
+          "ref": "I02 · R32w16g1so → R32w16g1sc",
+          "note": "原版进程参照 R32w16g1mp 16,440.94 样本/s，三臂 HBM（原版线程 / I02 / 进程）7174 / 7175 / 22758 MiB",
+          "cpu": 0.05555581238865237,
+          "p95": -0.19747827629374992
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS64 · 开 GIL",
+      "w": "W16",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R64w16g1",
+      "note": "三臂顺序 mp/sc/so · 严格通过",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 13983.109362736477,
+          "b": 13577.665528909523,
+          "la": 86.74610080999999,
+          "lb": 90.4190684,
+          "ref": "I02 · R64w16g1so → R64w16g1sc",
+          "note": "原版进程参照 R64w16g1mp 22,412.05 样本/s，三臂 HBM（原版线程 / I02 / 进程）9127 / 9129 / 24710 MiB",
+          "cpu": 2.180087742092507,
+          "p95": 4.110207450708336
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS128 · 开 GIL",
+      "w": "W16",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=R128w16g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 23253.079832629064,
+          "b": 23307.092607938306,
+          "la": 211.99220419000002,
+          "lb": 210.96209733,
+          "ref": "I02 · R128w16g1so → R128w16g1sc",
+          "note": "原版进程参照 R128w16g1mp 28,134.76 样本/s，三臂 HBM（原版线程 / I02 / 进程）13391 / 13391 / 28970 MiB",
+          "cpu": -0.05781508576661043,
+          "p95": -0.7162767737170062
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "动态批量 · 关 GIL",
+      "w": "W1",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H0w1g0",
+      "note": "三臂顺序 so/mp/sc · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 87.63926425701565,
+          "b": 89.43579192556643,
+          "la": 696.6695623779297,
+          "lb": 689.2493286132812,
+          "ref": "I02 · H0w1g0so → H0w1g0sc",
+          "note": "原版进程参照 H0w1g0mp 89.21 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）3684 / 3684 / 3684 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "BS8 · 关 GIL",
+      "w": "W1",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H8w1g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 525.1156526343854,
+          "b": 540.3996323861586,
+          "la": 499.7107992553711,
+          "lb": 492.69072021484374,
+          "ref": "I02 · H8w1g0so → H8w1g0sc",
+          "note": "原版进程参照 H8w1g0mp 521.33 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）3676 / 3676 / 3676 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "BS16 · 关 GIL",
+      "w": "W1",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H16w1g0",
+      "note": "三臂顺序 so/mp/sc · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 1027.5783954761853,
+          "b": 1074.2618749730875,
+          "la": 509.58812622070315,
+          "lb": 490.47670501708984,
+          "ref": "I02 · H16w1g0so → H16w1g0sc",
+          "note": "原版进程参照 H16w1g0mp 1,048.21 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）3685 / 3685 / 3686 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "动态批量 · 关 GIL",
+      "w": "W2",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H0w2g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 121.40631720400005,
+          "b": 115.12480703488272,
+          "la": 1022.0117559814453,
+          "lb": 1076.0294091796875,
+          "ref": "I02 · H0w2g0so → H0w2g0sc",
+          "note": "原版进程参照 H0w2g0mp 172.87 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）4058 / 4059 / 4191 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "BS8 · 关 GIL",
+      "w": "W2",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H8w2g0",
+      "note": "三臂顺序 so/mp/sc · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 689.2381383131071,
+          "b": 676.2849446878333,
+          "la": 775.4467889404297,
+          "lb": 778.3767517089843,
+          "ref": "I02 · H8w2g0so → H8w2g0sc",
+          "note": "原版进程参照 H8w2g0mp 1,002.98 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）4068 / 4164 / 4201 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "BS16 · 关 GIL",
+      "w": "W2",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H16w2g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 1433.39663262136,
+          "b": 1421.3198054317297,
+          "la": 766.6339453125,
+          "lb": 745.418642578125,
+          "ref": "I02 · H16w2g0so → H16w2g0sc",
+          "note": "原版进程参照 H16w2g0mp 1,978.09 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）4073 / 4072 / 4205 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "动态批量 · 关 GIL",
+      "w": "W4",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H0w4g0",
+      "note": "三臂顺序 so/mp/sc · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 135.1192758809266,
+          "b": 134.97376799814162,
+          "la": 1879.5441564941407,
+          "lb": 1940.98232421875,
+          "ref": "I02 · H0w4g0so → H0w4g0sc",
+          "note": "原版进程参照 H0w4g0mp 341.88 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）5135 / 5135 / 5330 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "BS8 · 关 GIL",
+      "w": "W4",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H8w4g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 763.2065356149662,
+          "b": 776.6601705746137,
+          "la": 1390.1579028320311,
+          "lb": 1463.9365234375,
+          "ref": "I02 · H8w4g0so → H8w4g0sc",
+          "note": "原版进程参照 H8w4g0mp 2,053.84 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）5213 / 5213 / 5233 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "BS16 · 关 GIL",
+      "w": "W4",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H16w4g0",
+      "note": "三臂顺序 so/mp/sc · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 1570.5201669924334,
+          "b": 1557.8871615337885,
+          "la": 1367.4481225585937,
+          "lb": 1354.9573596191406,
+          "ref": "I02 · H16w4g0so → H16w4g0sc",
+          "note": "原版进程参照 H16w4g0mp 4,132.08 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）5221 / 5221 / 5242 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "动态批量 · 关 GIL",
+      "w": "W8",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H0w8g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 126.80231927526052,
+          "b": 124.01646356003086,
+          "la": 4079.018037109375,
+          "lb": 4136.734150390625,
+          "ref": "I02 · H0w8g0so → H0w8g0sc",
+          "note": "原版进程参照 H0w8g0mp 670.39 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）6964 / 6964 / 7298 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "BS8 · 关 GIL",
+      "w": "W8",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H8w8g0",
+      "note": "三臂顺序 so/mp/sc · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 757.0523662287746,
+          "b": 718.8493798823224,
+          "la": 2862.9645458984373,
+          "lb": 2995.04513671875,
+          "ref": "I02 · H8w8g0so → H8w8g0sc",
+          "note": "原版进程参照 H8w8g0mp 4,019.92 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）7133 / 7133 / 7309 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "动态批量 · 关 GIL",
+      "w": "W16",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H0w16g0",
+      "note": "三臂顺序 so/mp/sc · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 105.18974118030665,
+          "b": 102.52384152371012,
+          "la": 9794.800732421874,
+          "lb": 10523.502353515625,
+          "ref": "I02 · H0w16g0so → H0w16g0sc",
+          "note": "原版进程参照 H0w16g0mp 1,195.19 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）10750 / 10748 / 11511 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "BS8 · 关 GIL",
+      "w": "W16",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H8w16g0",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 556.2139568073586,
+          "b": 552.1283191580338,
+          "la": 7767.546762695312,
+          "lb": 8276.70908203125,
+          "ref": "I02 · H8w16g0so → H8w16g0sc",
+          "note": "原版进程参照 H8w16g0mp 4,671.76 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）10968 / 10968 / 12996 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "动态批量 · 开 GIL",
+      "w": "W1",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H0w1g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 86.32746064898447,
+          "b": 86.59156961927805,
+          "la": 711.0497814941406,
+          "lb": 721.6663586425781,
+          "ref": "I02 · H0w1g1so → H0w1g1sc",
+          "note": "原版进程参照 H0w1g1mp 88.18 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）3674 / 3674 / 3674 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "BS8 · 开 GIL",
+      "w": "W1",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H8w1g1",
+      "note": "三臂顺序 so/mp/sc · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 491.4162278317352,
+          "b": 502.0870839455879,
+          "la": 539.7341998291016,
+          "lb": 527.5416961669922,
+          "ref": "I02 · H8w1g1so → H8w1g1sc",
+          "note": "原版进程参照 H8w1g1mp 502.75 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）3685 / 3686 / 3686 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "BS16 · 开 GIL",
+      "w": "W1",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H16w1g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 986.0549429895892,
+          "b": 987.8578984918375,
+          "la": 542.155380859375,
+          "lb": 529.3502392578125,
+          "ref": "I02 · H16w1g1so_r1 → H16w1g1sc_r1",
+          "note": "原版进程参照 H16w1g1mp_r1 1,008.05 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）3682 / 3682 / 3682 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "动态批量 · 开 GIL",
+      "w": "W2",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H0w2g1",
+      "note": "三臂顺序 so/mp/sc · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 91.84862198700397,
+          "b": 92.12401938581027,
+          "la": 1363.3121533203125,
+          "lb": 1361.6443237304688,
+          "ref": "I02 · H0w2g1so_r2 → H0w2g1sc_r2",
+          "note": "原版进程参照 H0w2g1mp_r2 169.91 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）4064 / 4065 / 4197 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "BS8 · 开 GIL",
+      "w": "W2",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H8w2g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 535.3401202267231,
+          "b": 516.8202816875895,
+          "la": 1022.8027185058594,
+          "lb": 1034.0497583007811,
+          "ref": "I02 · H8w2g1so → H8w2g1sc",
+          "note": "原版进程参照 H8w2g1mp 1,014.34 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）4068 / 4068 / 4201 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "BS16 · 开 GIL",
+      "w": "W2",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H16w2g1",
+      "note": "三臂顺序 so/mp/sc · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 1096.3355877392657,
+          "b": 1039.0333800788057,
+          "la": 1011.0814147949219,
+          "lb": 1028.0295910644531,
+          "ref": "I02 · H16w2g1so → H16w2g1sc",
+          "note": "原版进程参照 H16w2g1mp 1,992.87 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）4063 / 4063 / 4195 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "动态批量 · 开 GIL",
+      "w": "W4",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H0w4g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 71.92512077426876,
+          "b": 70.66708172234412,
+          "la": 3519.010852050781,
+          "lb": 3523.6086303710936,
+          "ref": "I02 · H0w4g1so → H0w4g1sc",
+          "note": "原版进程参照 H0w4g1mp 336.71 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）4820 / 4822 / 5231 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "BS8 · 开 GIL",
+      "w": "W4",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H8w4g1",
+      "note": "三臂顺序 so/mp/sc · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 352.73580082448706,
+          "b": 364.72127216358746,
+          "la": 3088.0085180664064,
+          "lb": 3035.3462377929686,
+          "ref": "I02 · H8w4g1so → H8w4g1sc",
+          "note": "原版进程参照 H8w4g1mp 2,020.91 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）4829 / 4829 / 5233 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "BS16 · 开 GIL",
+      "w": "W4",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H16w4g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 704.0791926506645,
+          "b": 698.5746574235696,
+          "la": 3063.3741162109377,
+          "lb": 3094.177976074219,
+          "ref": "I02 · H16w4g1so → H16w4g1sc",
+          "note": "原版进程参照 H16w4g1mp 3,976.09 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）4837 / 4838 / 5241 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "动态批量 · 开 GIL",
+      "w": "W8",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H0w8g1",
+      "note": "三臂顺序 so/mp/sc · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 61.15847594141834,
+          "b": 60.20152399639578,
+          "la": 8379.88556640625,
+          "lb": 8644.739453125,
+          "ref": "I02 · H0w8g1so → H0w8g1sc",
+          "note": "原版进程参照 H0w8g1mp 652.23 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）6342 / 6340 / 7298 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "BS8 · 开 GIL",
+      "w": "W8",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H8w8g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 297.4167239323982,
+          "b": 294.7745105139386,
+          "la": 7516.2603515625,
+          "lb": 7761.924946289062,
+          "ref": "I02 · H8w8g1so → H8w8g1sc",
+          "note": "原版进程参照 H8w8g1mp 3,877.61 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）6364 / 6366 / 7308 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "BS16 · 开 GIL",
+      "w": "W8",
+      "card": "10",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H16w8g1",
+      "note": "三臂顺序 so/mp/sc · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 599.7383788878827,
+          "b": 602.6666918243599,
+          "la": 6944.200473632813,
+          "lb": 7204.966088867188,
+          "ref": "I02 · H16w8g1so → H16w8g1sc",
+          "note": "原版进程参照 H16w8g1mp 7,833.22 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）6374 / 6373 / 7317 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "动态批量 · 开 GIL",
+      "w": "W16",
+      "card": "12",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H0w16g1",
+      "note": "三臂顺序 so/sc/mp · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 62.3361440805456,
+          "b": 62.34653753603472,
+          "la": 15897.7564453125,
+          "lb": 15752.106201171875,
+          "ref": "I02 · H0w16g1so → H0w16g1sc",
+          "note": "原版进程参照 H0w16g1mp 1,178.19 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）9513 / 9531 / 11527 MiB"
+        }
+      ]
+    },
+    {
+      "model": "HSTU",
+      "scene": "BS8 · 开 GIL",
+      "w": "W16",
+      "card": "14",
+      "stage": "主矩阵",
+      "control": "原版线程",
+      "unit": "目标 token/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/final/all-cells.csv#group=H8w16g1",
+      "note": "三臂顺序 so/mp/sc · 严格通过",
+      "pairs": [
+        {
+          "order": "AB",
+          "a": 292.4921437171617,
+          "b": 288.3327156536643,
+          "la": 14374.785302734375,
+          "lb": 14579.52685546875,
+          "ref": "I02 · H8w16g1so → H8w16g1sc",
+          "note": "原版进程参照 H8w16g1mp 4,660.73 目标 token/s，三臂 HBM（原版线程 / I02 / 进程）9589 / 9395 / 12995 MiB"
+        }
+      ]
+    },
+    {
+      "model": "RecSDK",
+      "scene": "BS128 · 关 GIL",
+      "w": "W8",
+      "card": "12",
+      "stage": "同卡复测",
+      "control": "原版线程",
+      "unit": "样本/s",
+      "lat": "P99",
+      "ref": "cpython-standalone-20261216/general/recheck/pairs.csv#attempt=71,72",
+      "note": "",
+      "pairs": [
+        {
+          "order": "BA",
+          "a": 25018.742905621762,
+          "b": 24875.361198788683,
+          "la": 44.292927199999994,
+          "lb": 44.560362409999996,
+          "ref": "I02 · R128w8so_r71 → R128w8sc_r71",
+          "cpu": -0.4133246215198061,
+          "p95": 0.5213109195393528
+        },
+        {
+          "order": "AB",
+          "a": 24226.010304951196,
+          "b": 25279.243639673274,
+          "la": 45.590548,
+          "lb": 43.852801789999994,
+          "ref": "I02 · R128w8so_r72 → R128w8sc_r72",
+          "cpu": -1.159660680136354,
+          "p95": -3.797526280024499
+        }
+      ]
+    }
+  ]
+}

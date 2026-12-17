@@ -1,0 +1,350 @@
+{
+  "ids": [
+    "I02"
+  ],
+  "title": "I02 · HSTU 终态差异，仅留作追溯",
+  "headers": [
+    "工况",
+    "批量与 GIL",
+    "副本",
+    "卡",
+    "三臂顺序",
+    "原版线程",
+    "I02 线程",
+    "原版进程"
+  ],
+  "rows": [
+    [
+      "H32w1g0",
+      "BS32 · 关 GIL",
+      "W1",
+      "12",
+      "so/sc/mp",
+      "H32w1g0so_r1",
+      "H32w1g0sc_r1",
+      "H32w1g0mp_r1"
+    ],
+    [
+      "H64w1g0",
+      "BS64 · 关 GIL",
+      "W1",
+      "14",
+      "so/mp/sc",
+      "H64w1g0so",
+      "H64w1g0sc",
+      "H64w1g0mp"
+    ],
+    [
+      "H128w1g0",
+      "BS128 · 关 GIL",
+      "W1",
+      "10",
+      "so/sc/mp",
+      "H128w1g0so_r2",
+      "H128w1g0sc_r2",
+      "H128w1g0mp_r2"
+    ],
+    [
+      "H32w2g0",
+      "BS32 · 关 GIL",
+      "W2",
+      "12",
+      "so/mp/sc",
+      "H32w2g0so",
+      "H32w2g0sc",
+      "H32w2g0mp"
+    ],
+    [
+      "H64w2g0",
+      "BS64 · 关 GIL",
+      "W2",
+      "14",
+      "so/sc/mp",
+      "H64w2g0so",
+      "H64w2g0sc",
+      "H64w2g0mp"
+    ],
+    [
+      "H128w2g0",
+      "BS128 · 关 GIL",
+      "W2",
+      "10",
+      "so/mp/sc",
+      "H128w2g0so",
+      "H128w2g0sc",
+      "H128w2g0mp"
+    ],
+    [
+      "H32w4g0",
+      "BS32 · 关 GIL",
+      "W4",
+      "12",
+      "so/sc/mp",
+      "H32w4g0so",
+      "H32w4g0sc",
+      "H32w4g0mp"
+    ],
+    [
+      "H64w4g0",
+      "BS64 · 关 GIL",
+      "W4",
+      "14",
+      "so/mp/sc",
+      "H64w4g0so",
+      "H64w4g0sc",
+      "H64w4g0mp"
+    ],
+    [
+      "H128w4g0",
+      "BS128 · 关 GIL",
+      "W4",
+      "10",
+      "so/sc/mp",
+      "H128w4g0so",
+      "H128w4g0sc",
+      "H128w4g0mp"
+    ],
+    [
+      "H16w8g0",
+      "BS16 · 关 GIL",
+      "W8",
+      "10",
+      "so/sc/mp",
+      "H16w8g0so",
+      "H16w8g0sc",
+      "H16w8g0mp"
+    ],
+    [
+      "H32w8g0",
+      "BS32 · 关 GIL",
+      "W8",
+      "12",
+      "so/mp/sc",
+      "H32w8g0so",
+      "H32w8g0sc",
+      "H32w8g0mp"
+    ],
+    [
+      "H64w8g0",
+      "BS64 · 关 GIL",
+      "W8",
+      "14",
+      "so/sc/mp",
+      "H64w8g0so",
+      "H64w8g0sc",
+      "H64w8g0mp"
+    ],
+    [
+      "H128w8g0",
+      "BS128 · 关 GIL",
+      "W8",
+      "10",
+      "so/mp/sc",
+      "H128w8g0so",
+      "H128w8g0sc",
+      "H128w8g0mp"
+    ],
+    [
+      "H16w16g0",
+      "BS16 · 关 GIL",
+      "W16",
+      "10",
+      "so/mp/sc",
+      "H16w16g0so",
+      "H16w16g0sc",
+      "H16w16g0mp"
+    ],
+    [
+      "H32w16g0",
+      "BS32 · 关 GIL",
+      "W16",
+      "12",
+      "so/sc/mp",
+      "H32w16g0so",
+      "H32w16g0sc",
+      "H32w16g0mp"
+    ],
+    [
+      "H64w16g0",
+      "BS64 · 关 GIL",
+      "W16",
+      "14",
+      "so/mp/sc",
+      "H64w16g0so",
+      "H64w16g0sc",
+      "H64w16g0mp"
+    ],
+    [
+      "H128w16g0",
+      "BS128 · 关 GIL",
+      "W16",
+      "10",
+      "so/sc/mp",
+      "H128w16g0so",
+      "H128w16g0sc",
+      "H128w16g0mp"
+    ],
+    [
+      "H32w1g1",
+      "BS32 · 开 GIL",
+      "W1",
+      "10",
+      "so/mp/sc",
+      "H32w1g1so_r1",
+      "H32w1g1sc_r1",
+      "H32w1g1mp_r1"
+    ],
+    [
+      "H64w1g1",
+      "BS64 · 开 GIL",
+      "W1",
+      "14",
+      "so/sc/mp",
+      "H64w1g1so_r1",
+      "H64w1g1sc_r1",
+      "H64w1g1mp_r1"
+    ],
+    [
+      "H128w1g1",
+      "BS128 · 开 GIL",
+      "W1",
+      "14",
+      "so/mp/sc",
+      "H128w1g1so_r2",
+      "H128w1g1sc_r2",
+      "H128w1g1mp_r2"
+    ],
+    [
+      "H32w2g1",
+      "BS32 · 开 GIL",
+      "W2",
+      "12",
+      "so/sc/mp",
+      "H32w2g1so_r1",
+      "H32w2g1sc_r1",
+      "H32w2g1mp_r1"
+    ],
+    [
+      "H64w2g1",
+      "BS64 · 开 GIL",
+      "W2",
+      "12",
+      "so/mp/sc",
+      "H64w2g1so",
+      "H64w2g1sc",
+      "H64w2g1mp"
+    ],
+    [
+      "H128w2g1",
+      "BS128 · 开 GIL",
+      "W2",
+      "14",
+      "so/sc/mp",
+      "H128w2g1so",
+      "H128w2g1sc",
+      "H128w2g1mp"
+    ],
+    [
+      "H32w4g1",
+      "BS32 · 开 GIL",
+      "W4",
+      "12",
+      "so/mp/sc",
+      "H32w4g1so",
+      "H32w4g1sc",
+      "H32w4g1mp"
+    ],
+    [
+      "H64w4g1",
+      "BS64 · 开 GIL",
+      "W4",
+      "14",
+      "so/sc/mp",
+      "H64w4g1so",
+      "H64w4g1sc",
+      "H64w4g1mp"
+    ],
+    [
+      "H128w4g1",
+      "BS128 · 开 GIL",
+      "W4",
+      "10",
+      "so/mp/sc",
+      "H128w4g1so",
+      "H128w4g1sc",
+      "H128w4g1mp"
+    ],
+    [
+      "H32w8g1",
+      "BS32 · 开 GIL",
+      "W8",
+      "12",
+      "so/sc/mp",
+      "H32w8g1so",
+      "H32w8g1sc",
+      "H32w8g1mp"
+    ],
+    [
+      "H64w8g1",
+      "BS64 · 开 GIL",
+      "W8",
+      "14",
+      "so/mp/sc",
+      "H64w8g1so",
+      "H64w8g1sc",
+      "H64w8g1mp"
+    ],
+    [
+      "H128w8g1",
+      "BS128 · 开 GIL",
+      "W8",
+      "10",
+      "so/sc/mp",
+      "H128w8g1so",
+      "H128w8g1sc",
+      "H128w8g1mp"
+    ],
+    [
+      "H16w16g1",
+      "BS16 · 开 GIL",
+      "W16",
+      "10",
+      "so/sc/mp",
+      "H16w16g1so",
+      "H16w16g1sc",
+      "H16w16g1mp"
+    ],
+    [
+      "H32w16g1",
+      "BS32 · 开 GIL",
+      "W16",
+      "12",
+      "so/mp/sc",
+      "H32w16g1so",
+      "H32w16g1sc",
+      "H32w16g1mp"
+    ],
+    [
+      "H64w16g1",
+      "BS64 · 开 GIL",
+      "W16",
+      "14",
+      "so/sc/mp",
+      "H64w16g1so",
+      "H64w16g1sc",
+      "H64w16g1mp"
+    ],
+    [
+      "H128w16g1",
+      "BS128 · 开 GIL",
+      "W16",
+      "10",
+      "so/mp/sc",
+      "H128w16g1so",
+      "H128w16g1sc",
+      "H128w16g1mp"
+    ]
+  ],
+  "note": "33 格完成训练，FP32 状态摘要未全部逐位一致。排除在主表和采用依据之外。见 general/observed.csv、general/final/nonexact-reasons.csv。",
+  "key": "ref-I02-excluded"
+}
